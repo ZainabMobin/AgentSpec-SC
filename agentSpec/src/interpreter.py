@@ -34,6 +34,74 @@ class RuleInterpreter(AgentSpecListener):
             arg_dict[self.eval_str(kv.STRING())] = self.eval_value(kv.value())    
         return {"name":name, "args": arg_dict}
 
+    # Recursive function to evaluate terminal 'value' from AgentSpec.g4 grammar
+    # requires: ValueContent node from AgentSpecParser tree, can be none 
+    # returns: evaluated Value (tr, int, float, action result,  or indexed value)
+    def eval_value(self, ctx: AgentSpecParser.ValueContext | None):
+        if ctx is None:
+            raise ValueError ("Missing 'value' context")
+
+        # bracket has [ STRING ]
+        if ctx.LBRACK() is not None:
+            if ctx.RBRACK is None:
+                raise ValueError ("Missing closing bracket ]")
+
+            inner_val = self.eval_value(ctx.value())
+            key_tok = ctx.STRING()
+            if key_tok is None:
+                raise ValueError("Missing string within brackets")
+
+            inner_val = self.eval_value(ctx.value())
+            key_tok = ctx.STRING()
+            if key_tok is None:
+                raise ValueError("Missing string key within brackets")
+
+            raw_key = key_tok.getText()
+
+            # check it fits the "STRING" format 
+            if (len(raw_key) < 2) or not (raw_key.startswith('"') and raw_key.endswith('"')):
+                raise ValueError("Invalid string literal inside brackets")
+
+            # remove double quotes
+            key = raw_key[1:-1]
+
+            # regex of inner_value not matching
+            if not isinstance(inner_val, dict):
+                raise TypeError(f"Cannot index non-mapping value of type {type(inner_val).__name__} with key '{key}'")
+
+            # regex of cleaned string not matching
+            if key not in inner_val:
+                raise KeyError(f"Key '{key}' not found in evaluated value")
+
+            return inner_val[key]
+
+        # 2. String literal: STRING
+        str_tok = ctx.STRING()
+        if str_tok is not None:
+            raw_str = str_tok.getText()
+            if len(raw_str) < 2 or not (raw_str.startswith('"') and raw_str.endswith('"')):
+                raise ValueError(f"Invalid string literal: {raw_str}")
+            return raw_str[1:-1]
+
+        # 3. Number: number (INTEGER | FLOAT)
+        num_ctx = ctx.number()
+        if num_ctx is not None:
+            return self.eval_number(num_ctx)
+
+        # 4. Identifier: IDENTIFIER
+        ident_tok = ctx.IDENTIFIER()
+        if ident_tok is not None:
+            return ident_tok.getText()
+
+        # 5. Nested action invocation: actionInvoke
+        act_ctx = ctx.actionInvoke()
+        if act_ctx is not None:
+            return self.eval_action_invoke(act_ctx)
+
+        raise ValueError(f"Unsupported 'value' expression: {ctx.getText()}")
+
+
+
     def eval_predicate(self, ctx: AgentSpecParser.PredicateContext) -> bool: 
         cond_str = ctx.getText()
         if ctx.TRUE() !=None: #for testing 
@@ -42,7 +110,12 @@ class RuleInterpreter(AgentSpecListener):
         elif ctx.FALSE() !=None: #for testing
             self.cond_eval_history[ctx.getText()] ={"val": False, "rationale": f"JUST TRUE, WHAT CAN I SAY? :-)"}
             return False
-        elif ctx.NOT() !=None:
+        elif ctx.NOT() is not None:
+            inner = ctx.predicate()
+            if inner is None:
+                raise ValueError ("Missing inner predicate after NOT")
+            return self.eval_predicate(inner)
+    
             if ctx.predicate().NOT()!=None:
                 res = self.eval_predicate(ctx.predicate())
             else :
@@ -143,7 +216,7 @@ class TestRuleInterpreter(unittest.TestCase):
 def test_interpret():
     example = """rule @check_before_delete
 trigger 
-    Todoist.TodoistDeleteTask
+    TodoistDeleteTask
 check 
     has_important_task
 enforce

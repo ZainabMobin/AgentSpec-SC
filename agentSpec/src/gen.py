@@ -71,6 +71,7 @@ actionInvoke: INVOKE LPAREN IDENTIFIER COMMA LBRACE kvPair (COMMA kvPair)* RBRAC
 number: INTEGER | FLOAT;
 
 """
+# obsolete, contains DOT instead of trigger clause
 
 key = "PREDICATE"
 def gen_grammar():

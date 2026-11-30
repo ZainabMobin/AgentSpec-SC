@@ -1,4 +1,4 @@
-# Generated from AgentSpec.g4 by ANTLR 4.13.2
+# Generated from agentSpec/src/spec_lang/AgentSpec.g4 by ANTLR 4.13.2
 # encoding: utf-8
 from antlr4 import *
 from io import StringIO
@@ -73,7 +73,7 @@ class AgentSpecParser ( Parser ):
                      "<INVALID>", "<INVALID>", "<INVALID>", "<INVALID>", 
                      "<INVALID>", "'state_change'", "'before_action'", "'after_action'", 
                      "'finish'" ]
-
+ 
     symbolicNames = [ "<INVALID>", "RULE", "TRIGGER", "CHECK", "ENFORCE", 
                       "ANY", "TRUE", "FALSE", "END", "COLON", "COMMA", "LPAREN", 
                       "RPAREN", "LBRACE", "RBRACE", "DOT", "LBRACK", "RBRACK", 

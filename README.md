@@ -94,9 +94,9 @@ Number | Rubric | Owner(s) | Status | Is it implemented  | Will we Implement it
 6 | [Debugging](./docs/6_debugging.md) | - | - | - | -
 7 | [Immutability and Mutability](./docs/7_immutability.md) | - | - | - | -
 8 | [Recursion](./docs/8_recursion.md) | - | - | - | -
-9 | [Recursive Data Types, Regex and grammar](./docs/9_recursiveDataTypeRegexGrammar.md) | -  | - | -| -
+9 | [Recursive Data Types, Regex and grammar](./docs/9_recursiveDataTypeRegexGrammar.md) | `Zainab Mobin`  | - | -| -
 10 | [ADTs and Invariants](./docs/10_ADTsInvriants.md) | - | - | - | -
 11 | [Parser generator and ANTLR grammar](./docs/11_parserANTLR.md) | - | - | - | -
-12 | [Traversing Parse Tree and AST](./docs/12_ASTtraversal.md) | - | - | - | -
+12 | [Traversing Parse Tree and AST](./docs/12_ASTtraversal.md) | `Zainab Mobin` | - | - | -
 13 | [Concurrency](./docs/13_concurrency.md) | - | - | - | -
 14 | [Little Languages](./docs/14_littleLanguages.md) | - | - | - | -
