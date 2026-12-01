@@ -1,33 +1,64 @@
+# Static Checking
+
+Status | Owner(s) | Primary Artifacts
+-|-|-
+Partially Implemented | `Zainab Mobin` | <file paths> <commit hashes>
+
+#### Rubric Explanation 
+
+# Rubric Documentation
+
+## What is Implemented
+
+#### 1. Observation 1
+#### 2. Observation 2
+
+### Evidence
+| Claim | Evidence | Location |
+| - | - | - |
 
 
-Missing `eval_value` function in `arc/interpreter.py`, requires writing it
+## Log of Issues Found 
 
+#### 1. Missing function
+- Missing `eval_value` function in `src/interpreter.py`, requires writing it
+```bash
+Cannot access attribute "eval_value" for class "RuleInterpreter" Pylance(ReportAttributeAccessIssue)
+```
+- Resolved by implementing the recursive function in `src/interpreter.py`
 
-Got these static errors: 
+#### 2. Parameter type mismatch
 
-[](./img/2-getText-error.png)
+- Missing classmethod declaration in `src/rule.py` and self `cls` cause passed parameter rule to be resolved as type "String" instead of "Rule" when called in `src/interpreter.py` gave the error:
 
-[](./img/2-missing-eval_value.png)
+```bash
+Argument of type String literal cannot be assigned to parameter of type "Rule" Pylance(ReportArgumentType)
+```
 
-[](./img/2-empty-Tree.png)
+- Similarly other factory methods in `src/agent.py` suffer from parameter and return type declaration.
+- Explicitly declared types so static errors are resolved: 
 
-[](./img/2-TerminalNodeImpl.png)
+```python
+@classmethod
+def from_text(cls, rule_str:str) -> "Rule":
+    ...
+```
 
+#### 3. Unknown attributes for empty class `TerminalNode`
 
-At runtime: addTokenNode in ParserRuleContext.py creates a TerminalNodeImpl(token) instance and attaches it as a child of the rule context. When your code calls .getText() on that child node, Python looks up getText on TerminalNodeImpl (which inherits from TerminalNode and defines getText(self) directly) and returns self.symbol.text.
+- Upon function calls from TerminalNode, we get the following error:
+```bash
+Cannot access attribute "getText" for class "TerminalNode" PyLance(reportAttributeAcrossIssue)
+```
+- In static analysis (Pylance): Because TerminalNode in Tree.py is just class TerminalNode(ParseTree): pass without a getText stub or method signature on TerminalNode itself, Pylance only sees TerminalNode (not TerminalNodeImpl) and flags getText as unknown.
 
-In static analysis (Pylance): Because TerminalNode in Tree.py is just class TerminalNode(ParseTree): pass without a getText stub or method signature on TerminalNode itself, Pylance only sees TerminalNode (not TerminalNodeImpl) and flags getText as unknown.
+- At runtime: addTokenNode in ParserRuleContext.py creates a TerminalNodeImpl(token) instance and attaches it as a child of the rule context. When code calls .getText() on child, Python looks up getText on TerminalNodeImpl (which inherits from TerminalNode and defines getText(self) directly) and returns self.symbol.text.
 
+### Evidence
+| Claim | Evidence | Location |
+|-|-|-|
+| Missing function | Static error PyLance attribute not found | `src/interpreter.py: line 45` |
+| Input parameter type mismatch | Classmethod has no self param, others have no type declared | `src/rule.py: line 36` |
+|Unknown attributes for empty `terminalNode` | Inherited class attributes and functions from runtime `TerminalNodeImpl` |`/venv/lib/python3.12/site-packages/antlr4/tree/Tree.py: line 26, 82`|
 
-![alt text](./img/2-missing-classmethod.png)
-Figure: 
-
-Missing classmethod declaration in `src/rule.py`, causing parameter passed rule to be resolved as type String instead of Rule when called in `src/interpreter.py` 
-
- Old Declaratio | new Declaration
--|-
-` def from_text(rule_str): ` | `@classmethod `
-`...` | `def from_text(cls, rule_str:str) -> "Rule":`
-
-
-Similarly for other factory methods in `src/agent.py`
+## Notable Observations

@@ -32,6 +32,7 @@ class Action(BaseModel):
     def get_skip(cls) -> "Action" :
         return cls(name = "skip", input = None, action=None)
 
+
     # Converts LangChain AgentAction/AgentFinish into the internal Action representation.
     # requires: action is a LangChain AgentAction/AgentFinish instance
     # returns: Action instance mapped to the input action's tool/input if it exists
