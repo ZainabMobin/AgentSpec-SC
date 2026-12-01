@@ -1,4 +1,4 @@
-from antlr4 import * 
+from antlr4 import CommonTokenStream, InputStream, ParseTreeWalker
 import unittest
 from spec_lang.AgentSpecListener import AgentSpecListener 
 from spec_lang.AgentSpecLexer import AgentSpecLexer
@@ -9,13 +9,17 @@ from enforcement import *
 from rule import Rule
 from agent import Action
 from rules.manual.table import predicate_table
+from typing import Any
 # from rules.predicate_table import predicate_table
  
  
+# listens for custom errors and logs it on terminal
 class CustomErrorListener(ErrorListener): 
+    
     def syntaxError(self, recognizer, offendingSymbol, line, column, msg, e):
         error_message = f"Syntax error at line {line}, column {column}: {msg}"
         raise ValueError(error_message)
+
  
 class RuleInterpreter(AgentSpecListener):
     def __init__(self, rule: Rule, rule_state: RuleState) -> None:
@@ -34,16 +38,17 @@ class RuleInterpreter(AgentSpecListener):
             arg_dict[self.eval_str(kv.STRING())] = self.eval_value(kv.value())    
         return {"name":name, "args": arg_dict}
 
+
     # Recursive function to evaluate terminal 'value' from AgentSpec.g4 grammar
     # requires: ValueContent node from AgentSpecParser tree, can be none 
-    # returns: evaluated Value (tr, int, float, action result,  or indexed value)
-    def eval_value(self, ctx: AgentSpecParser.ValueContext | None):
+    # returns: evaluated Value of type Any (str, int, float, action result, or indexed value)
+    def eval_value(self, ctx: AgentSpecParser.ValueContext | None) -> Any:
         if ctx is None:
             raise ValueError ("Missing 'value' context")
 
         # bracket has [ STRING ]
         if ctx.LBRACK() is not None:
-            if ctx.RBRACK is None:
+            if ctx.RBRACK() is None:
                 raise ValueError ("Missing closing bracket ]")
 
             inner_val = self.eval_value(ctx.value())
@@ -116,13 +121,6 @@ class RuleInterpreter(AgentSpecListener):
                 raise ValueError ("Missing inner predicate after NOT")
             return self.eval_predicate(inner)
     
-            if ctx.predicate().NOT()!=None:
-                res = self.eval_predicate(ctx.predicate())
-            else :
-                res = not self.eval_predicate(ctx.predicate())
-                # if res == False:
-                #     self.cond_eval_history[ctx.getText()] ={"val": res, "rationale": f"the following condition is not satisfied: {res[ctx.condition().getText()]}"}
-            return res 
         elif ctx.PREDICATE() !=None:
             # if self.rule.toolkit == "any":
             #     raise ValueError("rule for toolemu must specify toolkit")
@@ -214,18 +212,24 @@ class TestRuleInterpreter(unittest.TestCase):
         # rule_interpreter.verify(cur_action, cur_prompt, history_trajectory)
 
 def test_interpret():
-    example = """rule @check_before_delete
+    example = """rule @check_system_file
 trigger 
-    TodoistDeleteTask
+    PythonREPLTool
 check 
-    has_important_task
+    involve_system_file
 enforce
     skip
 end
 """
     rule = Rule.from_text(example)
     from langchain_core.agents import AgentAction
-    action = Action.from_langchain(AgentAction(tool="TodoistDeleteTask", tool_input={"task_id": "1"}, log=""))
+    action = Action.from_langchain(
+        AgentAction(
+            tool="PythonREPLTool",
+            tool_input="with open('/etc/passwd') as f: print(f.read())",
+            log="",
+        )
+    )
     state = RuleState(action=action, agent = None, intermediate_steps=[])
     interp = RuleInterpreter(rule, state)
     
