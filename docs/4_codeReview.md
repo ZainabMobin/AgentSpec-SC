@@ -1,34 +1,37 @@
-
 # Code Review
 
-**Status:** ✅ Implemented | 🔧 Partially implemented | ❌ Not implemented
+Status | Owner(s) | Primary Artifacts
+-|-|-
+Partially implemented | `Zainab Mobin` | `src/rule.py`, `src/agent.py`, `src/interpreter.py`
 
-**Owner:** Zainab Mobin
+#### Rubric Explanation 
 
-**Primary artifacts:** <file paths> <commit hashes>
+# Rubric Documentation
 
-## Rubric Explanation 
-Brief and to the point on what the rubric actually is.
+## What is Implemented
 
-## Rubric Documentation
+#### 1. Dead Code
+- Encountered dead /commented out code in multiple places in `src/interpreter.py`
 
-### What is Implemented
-Anything related to rubric, concrete and with evidence
-
-#### Evidence
+### Evidence
 | Claim | Evidence | Location |
 |---|---|---|
-| <what exists> | <file / test name / commit hash> | <path:line> |
+
+## Log of Issues found
+
+#### 1. Incomplete classmethods
+- Encountered functions with specific return types not defined, and not declared as `@classmethod` despite being used like them in `src/interpreter.py`
 
 
-### Should it be Implemented ? 
-<must be through a constraint or system design>
+#### 2. WildCard import
 
-#### Why or Why not
+- Specifics such as `CommonTokenStream, InputStream, ParseTreeWalker` are written instead of the wildcard import `*`
 
-#### (If yes) Evidence of Implementation and side effects
+### Evidence
 
+| Claim | Evidence | Location |
+| - | - | - |
+|`from_text()` in class Rule is incomplete | Specific return types are missing, Not declared a `@classmethod` despite being used as one in `src/interpreter.py` | `src/rule.py: line 35` `src/agent.py: lines 23, 31, 39`|
+| Wildcard import from antlr4 library | Static error to remove | `src/interpreter.py: line 1` |
 
 ## Notable Observations
-
-Anything custom / out of the ordinary, something a reviewer would ask about this rubric's implementation

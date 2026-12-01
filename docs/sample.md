@@ -1,34 +1,31 @@
+# Rubric Name
 
-# Rubric name
+Status | Owner(s) | Primary Artifacts
+-|-|-
+- | `-` | <file paths> <commit hashes>
 
-**Status:** ✅ Implemented | 🔧 Partially implemented | ❌ Not implemented
+#### Rubric Explanation 
 
-**Owner:** <member name>
+# Rubric Documentation
 
-**Primary artifacts:** <file paths> <commit hashes>
+## What is Implemented
 
-## Rubric Explanation 
-Brief and to the point on what the rubric actually is.
+#### 1. Observation 1
+#### 2. Observation 2
 
-## Rubric Documentation
-
-### What is Implemented
-Anything related to rubric, concrete and with evidence
-
-#### Evidence
+### Evidence
 | Claim | Evidence | Location |
-|---|---|---|
-| <what exists> | <file / test name / commit hash> | <path:line> |
+| - | - | - |
 
 
-### Should it be Implemented ? 
-<must be through a constraint or system design>
+## Log of Issues Found 
 
-#### Why or Why not
+#### 1. Fix 1
 
-#### (If yes) Evidence of Implementation and side effects
+#### 2. Fix 2
 
+### Evidence
+| Claim | Evidence | Location |
+|-|-|-|
 
 ## Notable Observations
-
-Anything custom / out of the ordinary, something a reviewer would ask about this rubric's implementation
