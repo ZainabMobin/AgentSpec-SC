@@ -72,9 +72,9 @@ java -jar agentSpec/src/spec_lang/antlr-4.13.2-complete.jar -Dlanguage=Python3 a
 ### 2. Run the agent with updated rules
 ```bash
 # no-LLM smoke test: parse and enforce against a synthetic action
-# (not running for now)
+# test_interpret() is running now 
 python3 agentSpec/src/interpreter.py
-# agent run: code_agent.py executes given indices 
+# agent run: code_agent.py executes given indices (No rules as of now)
 python3 code_agent.py
 ```
 
