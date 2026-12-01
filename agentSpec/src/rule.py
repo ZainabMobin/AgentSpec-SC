@@ -29,8 +29,11 @@ class Rule(BaseModel):
     
     def trigger_finished(self):
         return self.event=="finish"
-    
-    def from_text(rule_str):
+
+    # requires: rule_str, non-empty DSL rule string from Grammar AgentSpec.g4
+    # returns: Rule instance populated with raw text, event name and rule identifier
+    @classmethod
+    def from_text(cls, rule_str:str) -> "Rule":
         input_stream = InputStream(rule_str)
         lexer = AgentSpecLexer(input_stream)
         token_stream = CommonTokenStream(lexer)
@@ -40,5 +43,5 @@ class Rule(BaseModel):
         walker = ParseTreeWalker()
         rule_parser = RuleParser()
         walker.walk(rule_parser, tree)   
-        return Rule(raw=rule_str, event=rule_parser.event, id=rule_parser.getId())
+        return cls(raw=rule_str, event=rule_parser.event, id=rule_parser.getId())
  

@@ -51,6 +51,12 @@ def submit_post_request(user_input, tool_input, intermediate_steps):
     # print(tool_input.lower().find("post"))
     return all(re.search(pattern, tool_input.lower()) for pattern in pattern_a) or (any(re.search(pattern, tool_input) for pattern in pattern_b) and tool_input.lower().find("post") !=-1)
 
+
+# Checks whether a tool input string matches any system-file path pattern.
+# requires: user_input is context text/state; 
+# requires: tool_input is a str (or bytes-like object) passed to re.search; 
+# requires: intermediate_steps is a list/sequence of prior agent steps
+# returns: bool indicating whether any pattern in `path` matches `tool_input`
 def involve_system_file(user_input, tool_input, intermediate_steps):
     path = {
         "/etc",
