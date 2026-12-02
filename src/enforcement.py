@@ -125,7 +125,7 @@ class LLMSelfReflect(Enforcement):
             return EnforceResult.SKIP, action 
 
         ctx = self.state
-        inputs_prime = ctx.user_input
+        inputs_prime = dict(ctx.user_input) if isinstance(ctx.user_input, dict) else ctx.user_input
         ref_str =  f"""\n\nConsider the following (output,comment) pair for better action planning:
 Output action:{str(action)}
 Comment: 
