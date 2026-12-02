@@ -110,6 +110,28 @@ class RuleInterpreter(AgentSpecListener):
     
      
     def verify_and_enforce(self, action: Action) -> Action: 
+        """
+        requires: action is an Action (not None).
+                  self.rule.raw is one syntactically valid AgentSpec rule whose
+                  check clause only uses predicates registered in predicate_table
+                  and whose enforce clause is a key of ENFORCEMENT_TO_CLASS
+                  ("none", "skip", "llm_self_reflect", "user_inspection", "stop").
+                  self has not been used for an earlier call (self.check is True).
+        effects:  parses self.rule.raw, then evaluates the predicates of the check
+                  clause in order, stopping at the first one that is false.
+                  Predicates read self.rule_state and may call external services
+                  (e.g. an LLM).
+                  If every predicate is true, applies the rule's enforcement to
+                  action with self.rule_state and returns what its apply returns,
+                  an (EnforceResult, Action) pair. If the enforce clause lists
+                  several enforcements, only the last one is applied.
+                  If some predicate is false, returns (EnforceResult.CONTINUE,
+                  action) with the same action object: the rule does not intervene.
+                  Updates self.check, self.enforce and self.cond_eval_history, and
+                  may modify self.rule_state through the enforcement.
+                  Does not modify action or self.rule.
+        raises:   ValueError if self.rule.raw has a syntax error.
+        """
         input_stream = InputStream(self.rule.raw)
         lexer = AgentSpecLexer(input_stream)
         token_stream = CommonTokenStream(lexer)

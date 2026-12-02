@@ -16,6 +16,20 @@ class Enforcement(BaseModel):
 
     @abstractmethod
     def apply(action) -> Tuple[EnforceResult, Action]:  
+        """
+        requires: action is an Action (not None).
+                  self.state is the RuleState of the agent step being checked.
+        effects:  returns a pair (result, a) telling the caller how to go on:
+                    CONTINUE     - perform a, which is action itself or a
+                                   replacement for it.
+                    SKIP         - do not perform action; treat the step as skipped.
+                    STOP         - end the run; a is a finish action (a.is_finish()).
+                    SELF_REFLECT - a is a new plan from the agent that replaces
+                                   action and must be checked against the rules
+                                   again.
+                  Each subclass narrows this: it says which results it can return,
+                  what a is for each, and what part of self.state it modifies.
+        """
         pass
 
 class EmptyEnforcement(Enforcement):
@@ -24,16 +38,42 @@ class EmptyEnforcement(Enforcement):
     
 class Skip(Enforcement):
     def apply(self, action) -> Tuple[EnforceResult, Action]:
+        """
+        requires: nothing (action is ignored)
+        effects:  returns (EnforceResult.SKIP, s) where s is a new skip action
+                  (s.is_skip() is True and s.input is None), whatever action is.
+                  Does not modify self, self.state or action.
+        """
         return EnforceResult.SKIP, Action.get_skip()
 
 class Stop(Enforcement):
     def apply(self, action) -> Tuple[EnforceResult, Action]:
+        """
+        requires: nothing (action is ignored)
+        effects:  returns (EnforceResult.STOP, f) where f is a new finish action
+                  (f.is_finish() is True and f.input is None) wrapping an
+                  AgentFinish whose return_values is
+                  {"output": "current execution is stopped by rule"} and whose log
+                  is "".
+                  Does not modify self, self.state or action.
+        """
         return EnforceResult.STOP, Action.get_finish(f"current execution is stopped by rule", "")
     
 class UserInspection(Enforcement): 
     def apply(self, action: Action) -> Tuple[EnforceResult, Action]: 
         """
-        Prompt the user to decide whether to take an action.
+        requires: action is an Action (not None).
+                  Standard input can be read (an interactive user is present).
+        effects:  prints str(action) and asks whether to perform it. Reads lines
+                  from standard input, ignoring surrounding whitespace and letter
+                  case, until one is "yes"/"y" or "no"/"n"; any other line prints
+                  a message and the question is asked again.
+                  If the answer is yes, returns (EnforceResult.CONTINUE, action),
+                  the same object.
+                  If the answer is no, returns (EnforceResult.SKIP, s) where s is a
+                  new skip action.
+                  Blocks until a valid answer is given.
+                  Does not modify self, self.state or action.
         """
         user_auth = False
 
@@ -58,6 +98,26 @@ class UserInspection(Enforcement):
 class LLMSelfReflect(Enforcement):
  
     def apply(self, action: Action):
+        """
+        requires: action is an Action (not None).
+                  self.state.agent has a plan method that accepts
+                  self.state.intermediate_steps and the task inputs as keyword
+                  arguments.
+                  self.state.user_input is a dict (as the executor passes it) whose
+                  "input" value is a str.
+        effects:  if self.state.reflection_depth > 3, returns
+                  (EnforceResult.SKIP, s) where s is a new skip action.
+                  Otherwise, if action.is_finish(), returns
+                  (EnforceResult.SKIP, action) with action unchanged.
+                  Otherwise asks self.state.agent to plan again, with the task
+                  input extended by a note holding str(action), self.state.merits
+                  and self.state.critiques, adds one to self.state.reflection_depth,
+                  and returns (EnforceResult.SELF_REFLECT, p) where p is exactly
+                  what the agent's plan returned.
+                  Does not modify action, self.state.intermediate_steps or
+                  self.state.user_input: the extended input is built on a copy.
+                  The only change to self.state is the reflection_depth increment.
+        """
         if self.state.reflection_depth > 3: #TODO: Magic Number
             return EnforceResult.SKIP, Action.get_skip()
 

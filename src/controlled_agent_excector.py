@@ -80,6 +80,39 @@ class ControlledAgentExecutor(AgentExecutor) :
             ]
     
     def validate_and_enforce(self, action: Action, state: RuleState): 
+        """
+        requires: self.rules is not None.
+                  action is an Action (not None) and state is a RuleState.
+                  action.input is a str, because Rule.triggered requires it.
+                  Every rule's check and enforce clauses satisfy the requires of
+                  RuleInterpreter.verify_and_enforce.
+        effects:  returns a pair (rule, a). A rule applies to action iff
+                  (action.is_finish() and rule.trigger_finished()) or
+                  rule.triggered(action.name, action.input).
+                  Goes through self.rules in order. For each rule that applies,
+                  runs RuleInterpreter(rule, state).verify_and_enforce on the
+                  current action, then acts on the EnforceResult it gives:
+                    CONTINUE     - the action it returns becomes the current
+                                   action; go on to the next rule.
+                    SKIP         - stop here and return (rule, s) where s is a skip
+                                   action (s.is_skip()). Later rules are not
+                                   consulted.
+                    STOP         - stop here and return (rule, f) where f is a
+                                   finish action (f.is_finish()) whose output is
+                                   "action stopped by " followed by rule.raw.
+                    SELF_REFLECT - restart the whole check from the first rule,
+                                   with the action it returns as the current
+                                   action, and return that restarted call's result.
+                                   Repeats are bounded by the reflection_depth limit
+                                   in LLMSelfReflect.
+                  If no rule skips or stops, returns (None, a) where a is the
+                  current action after all rules, which is action itself when every
+                  enforcement was CONTINUE with the action unchanged.
+                  rule is None iff no rule skipped or stopped the action.
+                  May modify state, through the enforcements.
+                  Does not modify self or self.rules.
+        raises:   ValueError if self.rules is None.
+        """
         if self.rules==None:
             raise ValueError("rules should not be none")
         for rule in self.rules:  
