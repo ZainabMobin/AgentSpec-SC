@@ -1,7 +1,7 @@
 from antlr4 import *
 import unittest
 from enum import Enum
-from pydantic import BaseModel 
+from pydantic import BaseModel, ConfigDict
 from spec_lang.AgentSpecListener import AgentSpecListener 
 from spec_lang.AgentSpecLexer import AgentSpecLexer
 from spec_lang.AgentSpecParser import AgentSpecParser  
@@ -20,6 +20,7 @@ class RuleParser(AgentSpecListener):
         return self.id
 
 class Rule(BaseModel):
+    model_config = ConfigDict(frozen=True)
     id: str
     event: str 
     raw: str
