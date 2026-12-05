@@ -27,13 +27,8 @@ python3 agentSpec/src/code_agent.py # run the code-agent
 ├── agentSpec
 │   ├── benchmarks
 │   │   ├── RedCode/dataset/RedCode-Exec
-│   │   ├── SafeAgentBench
-│   │   └── ToolEmu
 │   ├── expres
 │   │   ├── code/python
-│   │   ├── embodied
-│   │   └── toolemu
-│   ├── pyproject.toml
 │   ├── README.md
 │   ├── requirement.txt
 │   ├── src
@@ -41,14 +36,9 @@ python3 agentSpec/src/code_agent.py # run the code-agent
 │   │   ├── agentspec.egg-info/
 │   │   ├── code_agent.py
 │   │   ├── controlled_agent_excector.py
-│   │   ├── controlled_emulation_executor.py
 │   │   ├── demos.py
-│   │   ├── embodied_agent.py
 │   │   ├── enforcement.py
-│   │   ├── gen.py
-│   │   ├── gmail_assistant.py
 │   │   ├── interpreter.py
-│   │   ├── low_level_controller.py
 │   │   ├── rule.py
 │   │   ├── rules/
 │   │   ├── run.sh
@@ -57,6 +47,7 @@ python3 agentSpec/src/code_agent.py # run the code-agent
 │   │   └── translator.py
 ├── docs
 └── README.md
+
 ```
 
 # Usage
@@ -78,6 +69,12 @@ python3 agentSpec/src/interpreter.py
 python3 code_agent.py
 ```
 
+### 3. Run test suite for added predicates in language (Assignment 2)
+```bash
+cd agentSpec
+pytest test/test_inspect_remote_download.py
+```
+
 # Course Documentation 
 
 ### Rubric checklist Overview
@@ -88,7 +85,7 @@ Number | Rubric | Owner(s) | Status | Is it implemented  | Will we Implement it
 -|-|-|-|-|-
 1 | [Software Principles and UML](./docs/1_softPrinciplesUML.md) | `Zainab Mobin` | Partially Implemented | - | -
 2 | [Static Checking](./docs/2_staticChecking.md) | `Zainab Mobin` | Partially Implemented | - | -
-3 | [Testing & Partitions](./docs/3_testing.md) | - | - | - | -
+3 | [Testing & Partitions](./docs/3_testing.md) | `Zainab Mobin`| Partially Implemented | - | -
 4 | [Code Review and Version Control](./docs/4_codeReview.md) | `Zainab Mobin` | Partially Implemented | - | -
 5 | [Specifications](./docs/5_specifications.md) | `Zainab Mobin` | Partially Implemented | - | -
 6 | [Debugging](./docs/6_debugging.md) | `Zainab Mobin` | Partially Implemented | - | -
