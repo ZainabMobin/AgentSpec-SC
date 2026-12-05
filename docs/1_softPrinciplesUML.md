@@ -11,7 +11,7 @@ Status | Owner(s) | Primary Artifacts
 
 # Rubric Documentation
 
-## What is Implemented
+## Existing Code
 
 #### 1. Hardcoded return class 
 

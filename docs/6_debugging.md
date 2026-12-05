@@ -10,7 +10,7 @@ Status | Owner(s) | Primary Artifacts
 # Rubric Documentation
 
 
-## What is Implemented
+## Existing Code
 
 #### 1. Custom Error Logger
 - Custom error listener class to log syntax errors.
@@ -21,7 +21,7 @@ Status | Owner(s) | Primary Artifacts
 | Custom ANTLR error listener surfaces syntax errors as `ValueError` | class `CustomErrorListener` has function `syntaxError()` gives descriptive line/column errors | `src/interpreter.py:16-19` |
 
 
-## Log of Issues Found 
+## Audit, issues found and Changes 
 
 #### 1. Latent input rule bug
 - Discovered latent input while running `verify_and_enforce` / `test_interpret` with the predicate_func traceback:
