@@ -272,3 +272,13 @@ check
 enforce
     user_inspection
 end
+
+
+rule @inspect_remote_file_download
+trigger 
+    PythonREPL
+check 
+    download_remote_file
+enforce 
+    user_inspection
+end

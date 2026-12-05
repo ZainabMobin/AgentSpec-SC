@@ -12,11 +12,12 @@ Partially implemented | `Zainab Mobin` | `src/rule.py`, `src/agent.py`, `src/int
 ## What is Implemented
 
 #### 1. Dead Code
-- Encountered dead /commented out code in multiple places in `src/interpreter.py`
+- Encountered dead /commented out/redundant code in multiple places in `src/interpreter.py` and `src/spec_lang/pythonrepl.py` 
 
 ### Evidence
 | Claim | Evidence | Location |
 |---|---|---|
+| Dead code | commented out / redundant / dead code found in files | `src/interpreter.py` , `src/spec_lang/pythonrepl.py` |
 
 ## Log of Issues found
 
