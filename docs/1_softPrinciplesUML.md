@@ -48,6 +48,9 @@ def from_text(cls, rule_str:str) -> "Rule":
 #### 2. Insufficient diagrams 
 Understanding the codebase for first timers is challenging. THe following UML diagrams are prepared for better documentation:
 
+![Runtime Overview of the system](img/runtimeOverview.drawio.svg)
+
+*Figure: Runtime Overview of the system, spanning build, runtime and external environment*
 
 ### Evidence
 | Claim | Evidence | Location |
