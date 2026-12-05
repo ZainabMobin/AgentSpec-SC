@@ -45,7 +45,7 @@ class Action(BaseModel):
             return cls(name = "finish", input=None, action = action)
 
     
-    def from_gym():
+    def from_gym(self):
         pass
     
     # get the original action input

@@ -1,4 +1,4 @@
-from antlr4 import *
+from antlr4 import CommonTokenStream, InputStream, ParseTreeWalker
 import unittest
 from enum import Enum
 from pydantic import BaseModel 

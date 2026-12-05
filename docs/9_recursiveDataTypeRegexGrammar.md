@@ -2,7 +2,8 @@
 
 Status | Owner(s) | Primary Artifacts
 -|-|-
-Partially implemented | `Zainab Mobin` | `src/spec_lang/AgentSpec.g4`, `src/gen.py`, `src/interpreter.py`
+| Fully implemented | `Zainab Mobin` | `src/spec_lang/AgentSpec.g4`, `src/gen.py`, `src/interpreter.py`
+-|-|-
 
 #### Rubric Explanation 
 

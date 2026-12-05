@@ -1,52 +1,45 @@
+# Specifications
+
+Status | Owner(s) | Primary Artifacts
+|-|-|-|
+| Partially Implemented | `Zainab Mobin` | `src/interpreter.py`, `src/rule.py`, `src/agent.py`
+|-|-|-|
+
+#### Rubric Explanation 
+
+# Rubric Documentation
+
+## What is Implemented
+
+#### 1. Observation 1
+#### 2. Observation 2
+
+### Evidence
+| Claim | Evidence | Location |
+| - | - | - |
 
 
-`src/interpreter.py`
+## Log of Issues Found 
 
-```python
-# Recursive function to evaluate terminal 'value' from AgentSpec.g4 grammar
-# requires: ValueContent node from AgentSpecParser tree, can be none 
-# returns: evaluated Value of type Any (str, int, float, action result, or indexed value)
-def eval_value(self, ctx: AgentSpecParser.ValueContext | None) -> Any:
-    ...
-```
+#### 1. Specifications for added function `eval_value()`
+- A function `eval_value()` written in `src/interpreter.py` parsed the non-terminal **value** from the grammar.
+- Parameter and return types were declared as well as `@requires`, `@returns` clauses in specifications
 
 
-`src/rule.py`
+#### 2. Specifications for classmethods
+
+Type declarations and Specifications with `@requires`, `@returns` clauses were written for classmethods:
+
+-  `from_text()` from `src/rule.py`, used to return `Rule` instance populated with raw text, event name and rule identifier
+- `get_finish()` from `src/agent.py`, that builds a terminal finish `Action` instance wrapping a LangChain `AgentFinish` object as payload.
+- `get_skip()` from `src/agent.py` that builds a nop 'skip' `Action` instance to bypass an agent step.
+- `from_langchain()` from `src/agent.py` that converts the LangChain `AgentAction`/`AgentFinish` in an `Action` instance.
 
 
-```python
-   # requires:  
-    # requires: 
-    # returns: 
-    @classmethod
-    def from_text(cls, rule_str:str) -> "Rule":
-```
+### Evidence
+| Claim | Evidence | Location |
+|-|-|-|
+| Added specs for function `eval_value()` | `@requires`, `@returns` clauses added with type declaration in PyLance | `src/interpreter.py: line 42` |
+| Added specs for classmethods `from_text()` and `get_finish(), get_skip(), from_langchain()` | `@requires`, `@returns` clauses added with type declaration in PyLance | `src/rule.py: line 36`,  `src/agent.py: line 24, 32, 41`|
 
-
-`src/agent.py`
-
-```python
-    # Builds a terminal finish Action wrapping a LangChain AgentFinish payload.
-    # requires: output, Any a serializable result/value
-    # requires: log, str an optional execution trace string
-    # returns: Action instance with name "finish", input None and AgentFinish object
-    @classmethod
-    def get_finish(cls, output: Any, log: str = "") -> "Action":   
-```
-
-```python
-    # Builds a nop 'skip' Action to bypass an agent step.
-    # requires: none
-    # returns: Action instance with name "skip", input and action both None
-    @classmethod
-    def get_skip(cls) -> "Action" :
-```
-
-```python
-    # Converts LangChain AgentAction/AgentFinish into the internal Action representation.
-    # requires: action is a LangChain AgentAction/AgentFinish instance
-    # returns: Action instance mapped to the input action's tool/input if it exists
-    #           else to a 'finish' action with no input tools
-    @classmethod
-    def from_langchain(cls, action: Union[langchain_core.agents.AgentAction, langchain_core.agents.AgentFinish]) -> "Action": 
-```
+## Notable Observations

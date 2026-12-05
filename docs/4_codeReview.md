@@ -3,6 +3,7 @@
 Status | Owner(s) | Primary Artifacts
 -|-|-
 Partially implemented | `Zainab Mobin` | `src/rule.py`, `src/agent.py`, `src/interpreter.py`
+-|-|-
 
 #### Rubric Explanation 
 
@@ -25,7 +26,7 @@ Partially implemented | `Zainab Mobin` | `src/rule.py`, `src/agent.py`, `src/int
 
 #### 2. WildCard import
 
-- Specifics such as `CommonTokenStream, InputStream, ParseTreeWalker` are written instead of the wildcard import `*`
+- Specifics such as `CommonTokenStream, InputStream, ParseTreeWalker` are written instead of the wildcard import `*` in files `src/interpreter.py` and `src/rule.py`
 
 ### Evidence
 

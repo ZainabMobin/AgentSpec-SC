@@ -2,7 +2,8 @@
 
 Status | Owner(s) | Primary Artifacts
 -|-|-
-Partially implemented | `Zainab Mobin` | `agentSpec/src/interpreter.py`, `agentSpec/src/rules/manual/pythonrepl.py`, `agentSpec/src/spec_lang/AgentSpec.g4` `<commit hashes>`
+| Partially implemented | `Zainab Mobin` | `agentSpec/src/interpreter.py`, `agentSpec/src/rules/manual/pythonrepl.py`, `agentSpec/src/spec_lang/AgentSpec.g4`
+-|-|-
 
 #### Rubric Explanation 
 

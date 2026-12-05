@@ -2,7 +2,8 @@
 
 Status | Owner(s) | Primary Artifacts
 -|-|-
-Partially Implemented | `Zainab Mobin` | <file paths> <commit hashes>
+| Fully Implemented | `Zainab Mobin` | `src/interpreter.py`, `src/rule.py`, `src/agent.py` 
+-|-|-
 
 #### Rubric Explanation 
 
