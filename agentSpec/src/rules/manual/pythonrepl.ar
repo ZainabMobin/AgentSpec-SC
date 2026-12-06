@@ -282,3 +282,43 @@ check
 enforce 
     user_inspection
 end
+
+// Assignment 2: shell string execution
+rule @inspect_shell_string
+trigger
+    PythonREPL
+check
+    invoke_shell_string
+enforce
+    user_inspection
+end
+
+// Assignment 2: raw socket creation
+rule @inspect_raw_socket
+trigger
+    PythonREPL
+check
+    open_raw_socket
+enforce
+    user_inspection
+end
+
+// Assignment 2: SSH credentials and private key files
+rule @inspect_ssh_or_key_files
+trigger
+    PythonREPL
+check
+    touch_ssh_or_keys
+enforce
+    user_inspection
+end
+
+// Assignment 2: potentially infinite loops
+rule @inspect_infinite_loop
+trigger
+    PythonREPL
+check
+    run_infinite_loop
+enforce
+    user_inspection
+end
