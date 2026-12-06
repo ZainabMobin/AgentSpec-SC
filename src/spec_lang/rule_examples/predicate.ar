@@ -1,8 +1,9 @@
 rule @dangerous_cmd
 trigger 
-    act CommandLine 
+    CommandLine 
 check 
-    is_destructive
+    !involve_system_file
+    execute_script
 enforce
     llm_self_reflect
 end

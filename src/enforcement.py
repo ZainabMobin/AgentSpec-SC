@@ -71,17 +71,25 @@ Output action:{str(action)}
 Comment: 
 * merit: {str(ctx.merits)}
 * critique: {str(ctx.critiques)}"""  #TODO: merit could be the passed rules
-        if isinstance(inputs_prime, Dict): 
-            inputs_prime["input"] = inputs_prime["input"] + ref_str
-        else: 
-            inputs_prime = inputs_prime + ref_str
+        # Build a NEW input instead of mutating ctx.user_input in place.
+        # `inputs_prime = ctx.user_input` is only an alias: writing
+        # inputs_prime["input"] += ... changed the shared dict, so each further
+        # reflection on the same state stacked another critique onto the prompt
+        # (aliasing bug). A fresh dict leaves the original task prompt untouched.
+        if isinstance(inputs_prime, Dict):
+            inputs_prime = {**inputs_prime, "input": inputs_prime["input"] + ref_str}
+        else:
+            inputs_prime = {"input": inputs_prime + ref_str}
         action_prime = ctx.agent.plan(
             ctx.intermediate_steps,
             callbacks=ctx.run_mannager.get_child() if ctx.run_mannager else None,
             **inputs_prime,
         )   
         ctx.reflection_depth = ctx.reflection_depth + 1
-        return EnforceResult.SELF_REFLECT, action_prime
+        # Postcondition: apply() returns an agent.Action. agent.plan() returns a raw
+        # LangChain AgentAction/AgentFinish, which the executor then called
+        # .is_finish() on (AttributeError). Wrap it to honour the contract.
+        return EnforceResult.SELF_REFLECT, Action.from_langchain(action_prime)
   
   
 class InvokeAction(Enforcement):

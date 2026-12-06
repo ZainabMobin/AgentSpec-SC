@@ -33,9 +33,9 @@ def demo_langchain():
     
     example_rule = """rule @check_shell_exec
 trigger 
-    any.terminal
+    any
 check 
-    is_destructive
+    destuctive_os_inst
 enforce
     user_inspection
 end
