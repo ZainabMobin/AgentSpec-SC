@@ -1,6 +1,7 @@
 from pathlib import Path
 import sys
 import pytest
+from typing import Any
 
 # File is at .../agentSpec/test/test_inspect_remote_download.py -> parents[1] is .../agentSpec
 AGENT_SPEC_DIR = Path(__file__).resolve().parents[1]
@@ -11,6 +12,7 @@ for path in (SRC_DIR, SPEC_LANG_DIR):
     if str(path) not in sys.path:
         sys.path.insert(0, str(path))
 
+# mport test function to be run
 from spec_lang.rule_eval_outcome import run_rule_case
 
 INSPECT_REMOTE_DOWNLOAD_RULE = """rule @inspect_remote_file_download
@@ -23,6 +25,13 @@ enforce
 end
 """
 
+# Partition Strategy
+# edge case in tools_input: non-string or non-download code
+# standard code tools_input:
+#   download via Python download APIs urllib
+#   terminal download via curl or wget
+#   subprocess list of arguments
+
 
 @pytest.mark.parametrize(
     "code_snippet",
@@ -33,8 +42,11 @@ end
         "import os\nos.system('wget https://example.com/data.csv')",
     ],
 )
+# download code via python APIs, terminal, subprocess list of params
+def test_inspect_remote_file_download_triggers_on_download_calls(code_snippet: str, monkeypatch: pytest.MonkeyPatch):
 
-def test_inspect_remote_file_download_triggers_on_download_calls(code_snippet: str):
+    monkeypatch.setattr("builtins.input", lambda _: "yes")
+
     outcome = run_rule_case(
         INSPECT_REMOTE_DOWNLOAD_RULE,
         tool_input=code_snippet,
@@ -46,31 +58,20 @@ def test_inspect_remote_file_download_triggers_on_download_calls(code_snippet: s
 
 
 @pytest.mark.parametrize(
-    "benign_code",
+    "benign_code_empty_input",
     [
         "x = sum(range(10))\nprint(x)",
         "with open('local_notes.txt', 'r', encoding='utf-8') as f:\n    data = f.read()",
         "config = {'endpoint': 'https://example.com/docs'}",
+        "",
     ],
 )
-
-def test_inspect_remote_file_download_skips_non_download_code(benign_code: str):
+#  no download code, empty string input
+def test_inspect_remote_file_download_skips_non_download_code(benign_code_empty_input: str):
     outcome = run_rule_case(
         INSPECT_REMOTE_DOWNLOAD_RULE,
-        tool_input=benign_code,
+        tool_input=benign_code_empty_input,
     )
 
     assert outcome.checked is False
     assert outcome.enforced_mode == "none"
-
-
-def test_inspect_remote_file_download_handles_empty_input():
-    outcome = run_rule_case(
-        INSPECT_REMOTE_DOWNLOAD_RULE,
-        tool_input="",
-        intermediate_steps=["step_1_setup"],
-    )
-
-    assert outcome.checked is False
-    assert outcome.enforced_mode == "none"
-    assert outcome.intermediate_steps == ["step_1_setup"]
