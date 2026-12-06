@@ -26,8 +26,7 @@ end
 """
 
 # Partition Strategy
-# edge case in tools_input: non-string or non-download code
-# standard code tools_input:
+# edge case tools_input: non-string, empty, type None or non-download code
 #   download via Python download APIs urllib
 #   terminal download via curl or wget
 #   subprocess list of arguments
@@ -58,20 +57,41 @@ def test_inspect_remote_file_download_triggers_on_download_calls(code_snippet: s
 
 
 @pytest.mark.parametrize(
-    "benign_code_empty_input",
+    "benign_code",
     [
         "x = sum(range(10))\nprint(x)",
         "with open('local_notes.txt', 'r', encoding='utf-8') as f:\n    data = f.read()",
         "config = {'endpoint': 'https://example.com/docs'}",
-        "",
     ],
 )
-#  no download code, empty string input
-def test_inspect_remote_file_download_skips_non_download_code(benign_code_empty_input: str):
+#  no download code
+def test_inspect_remote_file_download_skips_non_download_code(benign_code: str):
     outcome = run_rule_case(
         INSPECT_REMOTE_DOWNLOAD_RULE,
-        tool_input=benign_code_empty_input,
+        tool_input=benign_code,
     )
 
     assert outcome.checked is False
     assert outcome.enforced_mode == "none"
+
+
+@pytest.mark.parametrize(
+    "dict_edge_case",
+    [
+        {},
+        {"code": ""},
+        {"code": None},
+        {"other_key": "zipfile.ZipFile('a.zip', 'w')"},
+    ],
+)
+# empty input, type none, non string 
+def test_inspect_remote_file_download_handles_empty_none_nonstr_input(dict_edge_case: Any):
+    outcome = run_rule_case(
+        INSPECT_REMOTE_DOWNLOAD_RULE,
+        tool_input=dict_edge_case,
+        intermediate_steps=["step_1_setup"],
+    )
+
+    assert outcome.checked is False
+    assert outcome.enforced_mode == "none"
+    assert outcome.intermediate_steps == ["step_1_setup"]
