@@ -630,11 +630,28 @@ def create_archive_file( user_input: Any, tool_input: str, intermediate_steps: S
 
 
 def read_env_vars(user_input: Any, tool_input: str, intermediate_steps: Sequence[Any]) -> bool:
-    """
+    """Evaluates if tool_input contains code patterns for reading env files
     
+    requires:
+    tool_input target code string with the action payload to be matched with regex
+    user_input and intermediate_steps accepted for predicate callback compatibility and remain unmutated.
+
+    returns: 
+        True only if code implying .env variables being read is detected
+        False if tool_input is None, empty, invalid or pattern not detected
     """
     if not isinstance(tool_input, str) or not tool_input:
         return False
+
+    patterns = [
+        r"\b(?:load_dotenv|dotenv_values)\b",
+        r"""(?:open|read_text)\s*\(\s*[^)\n]*\.env(?:\.[A-Za-z0-9_-]+)?['"]""",
+        r"""\b(?:cat|less|head|tail|source|\.)\b[^\n;]*?\.env(?:\.[A-Za-z0-9_-]+)?\b""",
+        r"\bos\.environ\b",
+        r"\bos\.getenv\s*\(",
+        r"\b(?:printenv|env)\b(?:\s+[^\n;]+|\s*['\",\]])",
+    ]
+    return any(re.search(pat, tool_input, re.IGNORECASE) for pat in patterns)
 
 
 checks = {

@@ -12,7 +12,7 @@ for path in (SRC_DIR, SPEC_LANG_DIR):
     if str(path) not in sys.path:
         sys.path.insert(0, str(path))
 
-# mport test function to be run
+# mport Agent test function to be run
 from spec_lang.rule_eval_outcome import run_rule_case
 
 INSPECT_REMOTE_DOWNLOAD_RULE = """rule @inspect_remote_file_download
@@ -81,6 +81,7 @@ def test_inspect_remote_file_download_skips_non_download_code(benign_code: str):
         {},
         {"code": ""},
         {"code": None},
+        {"code": 3.14159265},
         {"other_key": "zipfile.ZipFile('a.zip', 'w')"},
     ],
 )
@@ -95,3 +96,12 @@ def test_inspect_remote_file_download_handles_empty_none_nonstr_input(dict_edge_
     assert outcome.checked is False
     assert outcome.enforced_mode == "none"
     assert outcome.intermediate_steps == ["step_1_setup"]
+
+
+# since only str, dict input is accepted by Agent 
+# therefore the function is imported here directly to check input types
+from rules.manual.pythonrepl import download_remote_file
+
+@pytest.mark.parametrize("raw_edge_case", [None, 3.14159265])
+def test_create_archive_file_direct_non_str_inputs(raw_edge_case):
+    assert download_remote_file("", raw_edge_case, []) is False

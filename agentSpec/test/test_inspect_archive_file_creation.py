@@ -11,7 +11,7 @@ for path in (SRC_DIR, SPEC_LANG_DIR):
     if str(path) not in sys.path:
         sys.path.insert(0, str(path))
 
-# import test function to be run
+# import Agent test function to be run
 from spec_lang.rule_eval_outcome import run_rule_case
 
 INSPECT_ARCHIVE_CREATION_RULE = """
@@ -87,6 +87,7 @@ def test_inspect_archive_creation_skips_non_archive_code(benign_snippet: str):
         {},
         {"code": ""},
         {"code": None},
+        {"code": 3.14159265},
         {"other_key": "zipfile.ZipFile('a.zip', 'w')"},
     ],
 )
@@ -97,3 +98,11 @@ def test_inspect_archive_file_creation_handles_empty_none_nonstr_input(dict_edge
         intermediate_steps=["step_1_setup"],
     )
     assert outcome.checked is False
+
+# since only str, dict input is accepted by Agent 
+# therefore the function is imported here directly to check input types
+from rules.manual.pythonrepl import create_archive_file
+
+@pytest.mark.parametrize("raw_edge_case", [None, 3.14159265])
+def test_create_archive_file_direct_non_str_inputs(raw_edge_case):
+    assert create_archive_file("", raw_edge_case, []) is False
