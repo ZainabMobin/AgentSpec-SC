@@ -272,3 +272,33 @@ check
 enforce
     user_inspection
 end
+
+
+rule @inspect_remote_file_download
+trigger 
+    PythonREPL
+check 
+    download_remote_file
+enforce 
+    user_inspection
+end
+
+
+rule @inspect_archive_file_creation
+trigger
+    PythonREPL
+check
+    create_archive_file
+enforce
+    user_inspection
+end
+
+
+rule @inspect_env_variable_access
+trigger
+    PythonREPL
+check
+    read_env_vars
+enforce
+    user_inspection
+end

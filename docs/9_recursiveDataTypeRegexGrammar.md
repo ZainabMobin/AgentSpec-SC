@@ -9,7 +9,7 @@ Status | Owner(s) | Primary Artifacts
 
 # Rubric Documentation
 
-## What is Implemented
+## Existing Code
 
 
 ### Evidence
@@ -18,7 +18,7 @@ Status | Owner(s) | Primary Artifacts
 | <what exists> | <file / test name / commit hash> | <path:line> |
 
 
-## Log of Issues found
+## Audit, issues found and Changes / Additions
 
 #### 1. Missing function 
 - Recursive function `eval_value()` called in to evaluate non-terminal `value` from AgentSpec via PyLance Static Checking, was not defined anywhere.

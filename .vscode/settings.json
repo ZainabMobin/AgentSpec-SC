@@ -1,6 +1,9 @@
 {
     "python.analysis.extraPaths": [
-        "./src/rules/manual"
+        "./src/rules/manual",
+        "./src",
+        "./src/spec_lang",
+        "./agentSpec/src"
     ],
     "editor.gotoLocation.alternativeDeclarationCommand": "editor.action.revealDefinition",
     "editor.gotoLocation.alternativeDefinitionCommand": "editor.action.revealDefinition",

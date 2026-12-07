@@ -8,7 +8,7 @@ Status | Owner(s) | Primary Artifacts
 
 # Rubric Documentation
 
-## What is Implemented
+## Existing Code
 
 #### 1. Observation 1
 #### 2. Observation 2
@@ -18,7 +18,7 @@ Status | Owner(s) | Primary Artifacts
 | - | - | - |
 
 
-## Log of Issues Found 
+## Audit, issues found and Changes 
 
 #### 1. Fix 1
 

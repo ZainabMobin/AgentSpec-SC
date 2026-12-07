@@ -11,7 +11,7 @@ Status | Owner(s) | Primary Artifacts
 
 # Rubric Documentation
 
-## What is Implemented
+## Existing Code
 
 #### 1. Hardcoded return class 
 
@@ -52,10 +52,17 @@ Understanding the codebase for first timers is challenging. THe following UML di
 
 *Figure: Runtime Overview of the system, spanning build, runtime and external environment*
 
+#### 3. Modular approach for testing
+- Explicit python modules (with the file `__init__.py`) have not been created.
+- `src/` has been declared a module so that functions/classes in its files can be easily imported, facilitating creation of helper functions for testing
+- This is done for RuleInterpreter class from the file `src/interpret.py`, to be used by `src/test/testPredicate.py`
+
+
 ### Evidence
 | Claim | Evidence | Location |
 -|-|-
 | Add Polymorphism for return type | return cls() instead of hardcoded Rule/Agent |`src/rule.py: line 36`, `src/agent.py: line(s) 24, 32, 40`|
 | Missing UML diagrams | Created on `draw.io`, spanning multiple layers of the codebase| added in folder `/docs/img/`
+Declare python models for class imports | creation of `__init__.py` in `src/` | `src/` folder, `src/test/testPredicate.py`
 
 ## Notable Observations

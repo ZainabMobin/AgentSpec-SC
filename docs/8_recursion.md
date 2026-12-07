@@ -9,7 +9,7 @@ Status | Owner(s) | Primary Artifacts
 
 # Rubric Documentation
 
-## What is Implemented
+## Existing Code
 
 #### 1. Observation 1
 
@@ -18,7 +18,7 @@ Status | Owner(s) | Primary Artifacts
 | - | - | - |
 
 
-## Log of Issues Found 
+## Audit, issues found and Changes 
 
 #### 1. Missing function for grammar evaluation
 - Found missing recursive function `eval_value()` to evaluate non-terminal `value` from AgentSpec via PyLance Static Checking, in the grammar interpretation layer `src/interpreter.py`.

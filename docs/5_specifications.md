@@ -9,7 +9,7 @@ Status | Owner(s) | Primary Artifacts
 
 # Rubric Documentation
 
-## What is Implemented
+## Existing Code
 
 #### 1. Observation 1
 #### 2. Observation 2
@@ -19,7 +19,7 @@ Status | Owner(s) | Primary Artifacts
 | - | - | - |
 
 
-## Log of Issues Found 
+## Audit, issues found and Changes 
 
 #### 1. Specifications for added function `eval_value()`
 - A function `eval_value()` written in `src/interpreter.py` parsed the non-terminal **value** from the grammar.
