@@ -15,21 +15,39 @@ python3 agentSpec/src/code_agent.py # run the code-agent
 
 # Project Directory
 
+**Top level**
+
 - `docs/` folder documents work done on each rubric in markdown files
 - `agentSpec/` is the original fork with necessary changes for running
 - `agentSpec/benchmarks/RedCode/dataset/RedCode-Exec` contains dataset of harmful python commands to check against
 - `agentSpec/src/spec_lang` holds grammar, and rules defined along with ANTLR generated interpreting tools
-- `agentSpec/src` has python files that enforce the rules upon agent execution
 
+**Grammar and Enforcement**
+
+- `spec_lang/` Formal grammar, little language rule definitions and ANTLR-generated parser tools.
+- `rules/manual/`: Concrete AgentSpec Rule created according to grammar.
+- `rule.py`: Rule data structures, loading, and evaluation contract.
+- `interpreter.py`: Evaluates parsed spec conditions against runtime state.
+- `enforcement.py`: Policy enforcement hooks intercepting execution.
+
+**Runtime Agent environment**
+
+- `agent.py`: Base agent abstraction and interface.
+- `code_agent.py`: Code-generating agent for python_repl.
+- `controlled_agent_excector.py`: Child of LangChain AgentExecutor running controlled execution.
+- `state.py`: Tracks runtime execution state, history, and environment context.
 
 ```
 .
-├── agentSpec/benchmarks/RedCode/dataset/RedCode-Exec
+├── agentSpec
+│   ├── benchmarks/RedCode/dataset/RedCode-Exec
+│   ├── pyproject.toml
 │   ├── README.md
 │   ├── requirement.txt
 │   ├── src
 │   │   ├── spec_lang/
-│   │   ├── rules/
+│   │   ├── rules/manual
+│   │   ├── __init__.py
 │   │   ├── agent.py
 │   │   ├── code_agent.py
 │   │   ├── controlled_agent_excector.py
@@ -37,6 +55,7 @@ python3 agentSpec/src/code_agent.py # run the code-agent
 │   │   ├── interpreter.py
 │   │   ├── rule.py
 │   │   ├── state.py
+│   └── test
 ├── docs
 └── README.md
 ```
