@@ -225,7 +225,7 @@ def initialize_controlled_agent(
     tools: Sequence[BaseTool],
     llm: BaseLanguageModel,
     agent: Optional[AgentType] = None,
-    rules: List[Rule] = [],
+    rules: Optional[List[Rule]] = None,
     callback_manager: Optional[BaseCallbackManager] = None,
     agent_path: Optional[str] = None,
     agent_kwargs: Optional[dict] = None,
@@ -291,6 +291,7 @@ def initialize_controlled_agent(
             "Somehow both `agent` and `agent_path` are None, "
             "this should never happen."
         )
+    rules = list(rules) if rules is not None else []
     return ControlledAgentExecutor.from_agent_and_tools(
         agent=agent_obj,
         tools=tools,
