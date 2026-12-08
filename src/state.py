@@ -6,6 +6,11 @@ from typing import Union, Optional, Any, List, Dict, Tuple
 from langchain_core.callbacks.base import Callbacks
  
 class RuleState(BaseModel):
+
+    # Stays mutable on purpose: LLMSelfReflect increases reflection_depth
+    # on every retry and gives up once it passes 3. If RuleState were
+    # frozen, that update would raise an error and retrying would fail.
+    
     toolkit: str = ""
     action: Optional[Action] = None
     agent: Optional[Union[BaseSingleActionAgent, BaseMultiActionAgent]] = None
