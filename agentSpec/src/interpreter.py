@@ -119,7 +119,7 @@ class RuleInterpreter(AgentSpecListener):
             inner = ctx.predicate()
             if inner is None:
                 raise ValueError ("Missing inner predicate after NOT")
-            return self.eval_predicate(inner)
+            return not self.eval_predicate(inner)
     
         elif ctx.PREDICATE() !=None:
             # if self.rule.toolkit == "any":
