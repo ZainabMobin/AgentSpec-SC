@@ -9,6 +9,7 @@ Status | Owner(s) | Primary Artifacts
 -|-|-
 
 #### Rubric Explanation 
+Covers core software engineering principles that were covered in the whole codebase.
 
 # Rubric Documentation
 
@@ -25,11 +26,28 @@ def from_text(cls, rule_str:str) -> "Rule":
     return Rule(raw=rule_str, event=rule_parser.event, id=rule_parser.getId())
  ```
 
+#### 2. Workflow diagram
+
+While the repository has no linked system/UML diagrams iteself, some documentation is found in literature such as the [AgentSpec Research Paper](https://cposkitt.github.io/files/publications/agentspec_llm_enforcement_icse26.pdf) proposing its function.
+
+![AgentSpec Workflow diagram](./img/AgentspecFunctionPaper.png)
+*Figure: Purpose of the system, sourced from the AgentSpec research paper*
+
+#### 3. Inheritance from Langchain Agent
+
+The agent set in a controlled environment `ControlledAgentExecutor` is a child class of `AgentExecutor`, a langchain agent. With implementation methods overridden, the child class is able to extend and custimize the parent class's functions. 
+
+#### 4. Modularity
+
+Couping and Cohesion are seen in many parts, where runtime rule/enforcement classes are to be kept seperate from the executing agent framework, upholding the literature's claim of AgentSpec being **customizable** and **framework agnostic**.
+
 ### Evidence
 | Claim | Evidence | Location |
 | - | - | - |
 | Hardcoded return class types in classmethods | Return classes of type `Rule`, `Action`  | `src/rule.py: line 36`, `src/agent.py: line(s) 24, 32, 40` |
-
+| AgentSpec workflow diagram explaining its main purpose | Available in literature/research paper | [AgentSpec Research Paper](https://cposkitt.github.io/files/publications/agentspec_llm_enforcement_icse26.pdf) Fig. 4 |
+| Inheritance of `ControlledAgentExecutor` from `AgentExecutor`  | - | `src/controlled_agent_executor.py: line 33` |
+| - | - | - |
 
 ## Log of Issues/Implementation Gaps Found 
 
@@ -42,7 +60,7 @@ def from_text(cls, rule_str:str) -> "Rule":
 def from_text(cls, rule_str:str) -> "Rule":
     ...
     return cls(raw=rule_str, event=rule_parser.event, id=rule_parser.getId())
- ```
+```
 
 - Similarly for other factory methods in `src/agent.py`, replacing Hardcoded return type `Action` with `cls()` ensures class children are successfully catered to.
 
