@@ -7,6 +7,7 @@ Status | Owner(s) | Primary Artifacts
 | Partially Implemented | `Zainab Mobin` | Whole codebase (UMLs)
 | Partially Implemented | `Farhan Sajid` | Software principles: `src/rule.py`, `src/interpreter.py`, `src/enforcement.py` (branch `debugging-fixes`, commit `e90aa1f`)
 -|-|-
+| Partially Implemented | `Zainab Mobin` | `src/controlled_agent_executor.py`
 
 #### Rubric Explanation 
 Covers core software engineering principles that were covered in the whole codebase.
@@ -46,7 +47,7 @@ Couping and Cohesion are seen in many parts, where runtime rule/enforcement clas
 | - | - | - |
 | Hardcoded return class types in classmethods | Return classes of type `Rule`, `Action`  | `src/rule.py: line 36`, `src/agent.py: line(s) 24, 32, 40` |
 | AgentSpec workflow diagram explaining its main purpose | Available in literature/research paper | [AgentSpec Research Paper](https://cposkitt.github.io/files/publications/agentspec_llm_enforcement_icse26.pdf) Fig. 4 |
-| Inheritance of `ControlledAgentExecutor` from `AgentExecutor`  | - | `src/controlled_agent_executor.py: line 33` |
+| Inheritance of `ControlledAgentExecutor` from `AgentExecutor`  | child class inherits from parent `AgentExecutor` | `src/controlled_agent_executor.py: line 33` |
 | - | - | - |
 
 ## Log of Issues/Implementation Gaps Found 
@@ -87,6 +88,13 @@ The three 6.031 goals (safe from bugs, easy to understand, ready for change) wer
 - **Ready for change: DRY.** The lexer/parser setup was copy-pasted in three files and the copies disagreed about error handling. It is now one `parse_program()` that every caller uses.
 - **Easy to understand.** Unknown predicates or enforcements now raise an error naming the bad value instead of a bare `KeyError`; leftover debug `print`s were removed.
 - **Not changed yet (ready for change).** Every predicate name is a keyword in the `PREDICATE` lexer token and also an entry in the predicate table. Adding a predicate means editing the grammar and regenerating the lexer, and the two lists already drift (`destuctive_os_inst`). Making predicates identifiers looked up in the table at runtime would remove this.
+
+#### 5. UML class diagrams
+
+Class diagrams for ControlledAgentExecutor has been added
+
+![Class diagram ControlledAgentExecutor](./img/agentClassDiagram.drawio.svg)
+*Figure: Class diagram for ControlledAgentExecutor child of Langchain AgentExecutor*
 
 
 ### Evidence
