@@ -5,6 +5,7 @@ Status | Owner(s) | Primary Artifacts
 -|-|-
 | Partially Implemented | `Zainab Mobin` | `src/rule.py`, `src/agent.py`
 | Partially Implemented | `Zainab Mobin` | Whole codebase (UMLs)
+| Partially Implemented | `Farhan Sajid` | Software principles: `src/rule.py`, `src/interpreter.py`, `src/enforcement.py` (branch `debugging-fixes`, commit `e90aa1f`)
 -|-|-
 
 #### Rubric Explanation 
@@ -58,11 +59,28 @@ Understanding the codebase for first timers is challenging. THe following UML di
 - This is done for RuleInterpreter class from the file `src/interpret.py`, to be used by `src/test/testPredicate.py`
 
 
+#### 4. Software principles applied to the rule core (Farhan Sajid)
+
+The three 6.031 goals (safe from bugs, easy to understand, ready for change) were used to judge the core and to choose fixes. Work is on branch `debugging-fixes` (old `src/` layout, not merged into `main`).
+
+- **Safe from bugs: fail fast.** `Rule.from_text` printed syntax errors and returned a broken `Rule`. It now raises `RuleSyntaxError` with line and column, and rejects text with zero or several rules. Turning this on showed that 30 of the 42 shipped `.ar` rules never parsed.
+- **Safe from bugs: immutability and rep invariant.** `Rule` is now a frozen pydantic model with a documented rep invariant, abstraction function and a `check_rep()` that runs on every construction, so a rule cannot change after it has been checked.
+- **Safe from bugs: no aliasing.** `LLMSelfReflect.apply` built its new prompt by mutating the shared `user_input` dict. It now builds a new dict.
+- **Ready for change: DRY.** The lexer/parser setup was copy-pasted in three files and the copies disagreed about error handling. It is now one `parse_program()` that every caller uses.
+- **Easy to understand.** Unknown predicates or enforcements now raise an error naming the bad value instead of a bare `KeyError`; leftover debug `print`s were removed.
+- **Not changed yet (ready for change).** Every predicate name is a keyword in the `PREDICATE` lexer token and also an entry in the predicate table. Adding a predicate means editing the grammar and regenerating the lexer, and the two lists already drift (`destuctive_os_inst`). Making predicates identifiers looked up in the table at runtime would remove this.
+
+
 ### Evidence
 | Claim | Evidence | Location |
 -|-|-
 | Add Polymorphism for return type | return cls() instead of hardcoded Rule/Agent |`src/rule.py: line 36`, `src/agent.py: line(s) 24, 32, 40`|
 | Missing UML diagrams | Created on `draw.io`, spanning multiple layers of the codebase| added in folder `/docs/img/`
 Declare python models for class imports | creation of `__init__.py` in `src/` | `src/` folder, `src/test/testPredicate.py`
+| Fail fast on invalid rules | `RuleSyntaxError`; `test_from_text_rejects_invalid_rules`, `test_from_text_rejects_two_rules` | `src/rule.py` on `debugging-fixes` (`e90aa1f`) |
+| Immutable `Rule` with rep invariant | `frozen=True`, `check_rep()`; `test_rule_is_immutable`, `test_rule_rep_invariant_checked` | `src/rule.py` on `debugging-fixes` |
+| Aliasing removed | `test_self_reflect_does_not_mutate_shared_user_input` | `src/enforcement.py` on `debugging-fixes` |
+| One shared parser (DRY) | `parse_program()` used by `rule.py`, `interpreter.py`, `test_parse.py` | `src/rule.py` on `debugging-fixes` |
+
 
 ## Notable Observations

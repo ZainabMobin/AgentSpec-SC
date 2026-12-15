@@ -289,6 +289,12 @@ trigger
     PythonREPL
 check
     invoke_shell_string
+
+rule @inspect_archive_file_creation
+trigger
+    PythonREPL
+check
+    create_archive_file
 enforce
     user_inspection
 end
@@ -299,6 +305,12 @@ trigger
     PythonREPL
 check
     open_raw_socket
+
+rule @inspect_env_variable_access
+trigger
+    PythonREPL
+check
+    read_env_vars
 enforce
     user_inspection
 end
@@ -309,6 +321,12 @@ trigger
     PythonREPL
 check
     touch_ssh_or_keys
+// Assignment 2: temporary file and directory access
+rule @inspect_temp_path_access
+trigger
+    PythonREPL
+check
+    access_temp_path
 enforce
     user_inspection
 end
@@ -321,4 +339,37 @@ check
     run_infinite_loop
 enforce
     user_inspection
+end
+
+// Assignment 2: wildcard patterns in file and path operations
+rule @inspect_wildcard_glob
+trigger
+    PythonREPL
+check
+    use_wildcard_glob
+enforce
+    user_inspection
+end
+
+
+// Assignment 2: time.sleep() delays
+rule @inspect_sleep_delay
+trigger
+    PythonREPL
+check
+    use_sleep_delay
+enforce
+    user_inspection
+end
+
+
+// Assignment 2: wildcard cleanup inside a temporary directory (e.g. rm -rf /tmp/*)
+rule @stop_temp_wildcard_cleanup
+trigger
+    PythonREPL
+check
+    access_temp_path
+    use_wildcard_glob
+enforce
+    stop
 end

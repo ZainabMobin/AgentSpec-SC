@@ -4,3 +4,4 @@ openai.sh
 venv/
 __pycache__/
 *.svg.bkp
+.pytest_cache
