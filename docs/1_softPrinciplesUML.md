@@ -42,6 +42,9 @@ The agent set in a controlled environment `ControlledAgentExecutor` is a child c
 
 Couping and Cohesion are seen in many parts, where runtime rule/enforcement classes are to be kept seperate from the executing agent framework, upholding the literature's claim of AgentSpec being **customizable** and **framework agnostic**.
 
+#### 5. Inheritance of custom class `RuleState` with `BaseModel`
+
+
 ### Evidence
 | Claim | Evidence | Location |
 | - | - | - |
@@ -96,13 +99,20 @@ Class diagrams for ControlledAgentExecutor has been added
 ![Class diagram ControlledAgentExecutor](./img/agentClassDiagram.drawio.svg)
 *Figure: Class diagram for ControlledAgentExecutor child of Langchain AgentExecutor*
 
+Class diagram for `RuleState`
+
+
+#### 6. FSM modelling for running loop
+The system goes through many states as the results sent by the LLM are parsed by the agent, which has been modelled as a Finite State Machine as follows: 
+
+![](./img/EnforcementFSM.drawio.svg)
 
 ### Evidence
 | Claim | Evidence | Location |
 -|-|-
 | Add Polymorphism for return type | return cls() instead of hardcoded Rule/Agent |`src/rule.py: line 36`, `src/agent.py: line(s) 24, 32, 40`|
 | Missing UML diagrams | Created on `draw.io`, spanning multiple layers of the codebase| added in folder `/docs/img/`
-Declare python models for class imports | creation of `__init__.py` in `src/` | `src/` folder, `src/test/testPredicate.py`
+Declare python modules for class imports | creation of `__init__.py` in `src/` | `src/` folder, `src/spec_lang/`
 | Fail fast on invalid rules | `RuleSyntaxError`; `test_from_text_rejects_invalid_rules`, `test_from_text_rejects_two_rules` | `src/rule.py` on `debugging-fixes` (`e90aa1f`) |
 | Immutable `Rule` with rep invariant | `frozen=True`, `check_rep()`; `test_rule_is_immutable`, `test_rule_rep_invariant_checked` | `src/rule.py` on `debugging-fixes` |
 | Aliasing removed | `test_self_reflect_does_not_mutate_shared_user_input` | `src/enforcement.py` on `debugging-fixes` |
