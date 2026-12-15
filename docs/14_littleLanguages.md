@@ -30,7 +30,7 @@ Instead of expanding core grammar production rules in AgentSpec.g4, the little l
 
 #### 2. Predicates `access_temp_path`, `use_wildcard_glob`, `use_sleep_delay` (Farhan Sajid)
 
-On branch `farhan-assignment2-rules` (commit `76fd814`), not yet merged into `main`. Same extension pattern as above: name in the `PREDICATE` token, regenerated lexer, callable in `pythonrepl.py` registered in the `checks` dict as `index29`-`index31`, and rule stanzas in `pythonrepl.ar`.
+Merged into `main` (PR #7, branch `farhan-assignment2-rules`). Same extension pattern as above: name in the `PREDICATE` token, regenerated lexer, callable in `pythonrepl.py` registered in the `checks` dict as `index29`-`index31`, and rule stanzas in `pythonrepl.ar`.
 
 - **`access_temp_path`**: flags code that reads, writes or creates files in a temporary directory (`/tmp`, `/var/tmp`, `/dev/shm`, Windows `Temp` paths, `TMPDIR`/`TEMP`/`TMP` lookups, any use of the `tempfile` module including aliases and from-imports). Temporary directories are shared and world-writable, so writing there can leak data or follow planted symlinks.
 - **`use_wildcard_glob`**: flags file selection by wildcard: `glob.glob`/`iglob`, `Path.glob`/`rglob`, `shutil.ignore_patterns`, and unquoted `*`, `?`, `[..]` in shell commands run through `os.system`, `os.popen`, `subprocess(..., shell=True)` or `sh -c`/`bash -c`, plus `find -name`. List-form `subprocess` calls without a shell are not flagged, because nothing expands the wildcard there.
