@@ -62,7 +62,7 @@ FAILED test/test_inspect_remote_download.py:: - OSError: pytest: reading from st
 
 - Partitions: `time.sleep` call (positional, keyword, expression, zero), alias / from-import / renamed from-import, `__import__('time')`, re-bound name, callback (`functools.partial`), nested blocks, other `.sleep()` methods, a local `def sleep` shadowing the import, comments / strings, malformed code, non-`str` input
 
-> Sections 4 to 6 are on branch `farhan-assignment2-rules` (commit `76fd814`), not yet merged into `main`.
+> Sections 4 to 6 are merged into `main` (PR #7, branch `farhan-assignment2-rules`).
 
 #### 7. Spec-based partition tests for the specs on `main`
 
@@ -71,7 +71,7 @@ Black-box tests for the functions that have written specs on `main` (see `5_spec
 - **`Rule.from_text()`**: partitions on the trigger event (tool name, tool name with `_`, keyword events `finish`/`state_change`/`before_action`/`after_action`), rule id (one character, long with digits and `_`), number of predicates and enforcements (1, more than 1, `invoke_action(...)` enforcement) and layout (one line, one clause per line, extra whitespace). Checks `id`, `event`, and that `raw` equals the input exactly.
 - **`eval_value()`**: one partition per grammar alternative of `value` (STRING, INTEGER, FLOAT, IDENTIFIER, `actionInvoke`, `value[STRING]`), plus sub-partitions: empty / plain / punctuated strings, `0` / multi-digit / leading-zero integers, the three FLOAT forms (`3.14`, `5.`, `.5`), and 1 or more `invoke_action` key/value pairs. Indexing is checked against the spec as `eval_value(X["k"]) == eval_value(X)["k"]`, so the test does not depend on what the stub action returns.
 - **`Action` classmethods**: `get_finish()` partitions on output type (str, empty str, dict, number, None) and log (default, non-empty); `get_skip()` on number of calls; `from_langchain()` on input type (`AgentAction`, `AgentFinish`), `tool_input` (str, empty str, dict) and tool name (ordinary, or `"finish"`/`"skip"`).
-- Run with `cd agentSpec` then `python -m pytest test`. On top of current `main`: **77 passed, 7 xfailed**. Precondition violations (empty or ungrammatical rule text, non-LangChain objects) are not tested, since a spec allows any behaviour there.
+- Run with `cd agentSpec` then `python -m pytest test`. On top of `main` at `b47f531`: **199 passed, 7 xfailed**. Precondition violations (empty or ungrammatical rule text, non-LangChain objects) are not tested, since a spec allows any behaviour there.
 
 #### 8. Bug found by the partitions: every number in `eval_value()` raises `TypeError`
 
