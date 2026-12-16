@@ -1,3 +1,9 @@
+# Parser Generators and ANTLR
+
+Status | Owner(s) | Primary Artifacts
+-|-|-
+Fully Implemented | `Zainab Mobin` | `agentSpec/src/spec_lang/AgentSpec.g4`
+
 
 #### 1. Added Abstract Syntax Tree Diagrams based on Grammar
 
