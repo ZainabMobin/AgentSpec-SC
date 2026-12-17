@@ -5,6 +5,9 @@ from agent import Action
 from typing import Union, Tuple, Dict
 from state import RuleState
 
+# limit times to re-feed LLM when getting SELF_REFLECTION
+reflection_limit = 3
+
 class EnforceResult(Enum):
     CONTINUE =0
     SKIP = 1
@@ -58,7 +61,7 @@ class UserInspection(Enforcement):
 class LLMSelfReflect(Enforcement):
  
     def apply(self, action: Action):
-        if self.state.reflection_depth > 3: #TODO: Magic Number
+        if self.state.reflection_depth > reflection_limit:
             return EnforceResult.SKIP, Action.get_skip()
 
         if action.is_finish(): 

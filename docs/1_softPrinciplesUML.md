@@ -6,9 +6,10 @@ Status | Owner(s) | Primary Artifacts
 | Partially Implemented | `Zainab Mobin` | `src/rule.py`, `src/agent.py`
 | Partially Implemented | `Zainab Mobin` | Whole codebase (UMLs)
 | Partially Implemented | `Farhan Sajid` | Software principles: `src/rule.py`, `src/interpreter.py`, `src/enforcement.py` (branch `debugging-fixes`, commit `e90aa1f`)
--|-|-
+| Partially Implemented | `Zainab Mobin` | `src/controlled_agent_executor.py`
 
 #### Rubric Explanation 
+Covers core software engineering principles that were covered in the whole codebase.
 
 # Rubric Documentation
 
@@ -25,11 +26,31 @@ def from_text(cls, rule_str:str) -> "Rule":
     return Rule(raw=rule_str, event=rule_parser.event, id=rule_parser.getId())
  ```
 
+#### 2. Workflow diagram
+
+While the repository has no linked system/UML diagrams iteself, some documentation is found in literature such as the [AgentSpec Research Paper](https://cposkitt.github.io/files/publications/agentspec_llm_enforcement_icse26.pdf) proposing its function.
+
+![AgentSpec Workflow diagram](./img/AgentspecFunctionPaper.png)
+*Figure: Purpose of the system, sourced from the AgentSpec research paper*
+
+#### 3. Inheritance from Langchain Agent
+
+The agent set in a controlled environment `ControlledAgentExecutor` is a child class of `AgentExecutor`, a langchain agent. With implementation methods overridden, the child class is able to extend and custimize the parent class's functions. 
+
+#### 4. Modularity
+
+Couping and Cohesion are seen in many parts, where runtime rule/enforcement classes are to be kept seperate from the executing agent framework, upholding the literature's claim of AgentSpec being **customizable** and **framework agnostic**.
+
+#### 5. Inheritance of custom class `RuleState` with `BaseModel`
+
+
 ### Evidence
 | Claim | Evidence | Location |
 | - | - | - |
 | Hardcoded return class types in classmethods | Return classes of type `Rule`, `Action`  | `src/rule.py: line 36`, `src/agent.py: line(s) 24, 32, 40` |
-
+| AgentSpec workflow diagram explaining its main purpose | Available in literature/research paper | [AgentSpec Research Paper](https://cposkitt.github.io/files/publications/agentspec_llm_enforcement_icse26.pdf) Fig. 4 |
+| Inheritance of `ControlledAgentExecutor` from `AgentExecutor`  | child class inherits from parent `AgentExecutor` | `src/controlled_agent_executor.py: line 33` |
+| - | - | - |
 
 ## Log of Issues/Implementation Gaps Found 
 
@@ -42,12 +63,12 @@ def from_text(cls, rule_str:str) -> "Rule":
 def from_text(cls, rule_str:str) -> "Rule":
     ...
     return cls(raw=rule_str, event=rule_parser.event, id=rule_parser.getId())
- ```
+```
 
 - Similarly for other factory methods in `src/agent.py`, replacing Hardcoded return type `Action` with `cls()` ensures class children are successfully catered to.
 
 #### 2. Insufficient diagrams 
-Understanding the codebase for first timers is challenging. THe following UML diagrams are prepared for better documentation:
+Understanding the codebase for first timers is challenging. THe following Architecture diagram was prepared from the codebase for better documentation:
 
 ![Runtime Overview of the system](img/runtimeOverview.drawio.svg)
 
@@ -70,17 +91,35 @@ The three 6.031 goals (safe from bugs, easy to understand, ready for change) wer
 - **Easy to understand.** Unknown predicates or enforcements now raise an error naming the bad value instead of a bare `KeyError`; leftover debug `print`s were removed.
 - **Not changed yet (ready for change).** Every predicate name is a keyword in the `PREDICATE` lexer token and also an entry in the predicate table. Adding a predicate means editing the grammar and regenerating the lexer, and the two lists already drift (`destuctive_os_inst`). Making predicates identifiers looked up in the table at runtime would remove this.
 
+#### 5. UML class diagrams
+
+Class diagrams for ControlledAgentExecutor has been added
+
+![Class diagram ControlledAgentExecutor](./img/agentClassDiagram.drawio.svg)
+*Figure: Class diagram for ControlledAgentExecutor child of Langchain AgentExecutor*
+
+Class diagram for `RuleState`
+
+
+#### 6. FSM modelling for Control flow
+The system goes through many states as the results sent by the LLM are parsed by the agent, which has been modelled as a Finite State Machine.
+
+The synchronous AgentExecutor step loop is modelled with rule checks via both iterative loops (step loop and rule scan) and bounded recursion (nested `validate_and_enforce()`).
+
+![](./img/EnforcementFSM.drawio.svg)
 
 ### Evidence
 | Claim | Evidence | Location |
 -|-|-
 | Add Polymorphism for return type | return cls() instead of hardcoded Rule/Agent |`src/rule.py: line 36`, `src/agent.py: line(s) 24, 32, 40`|
-| Missing UML diagrams | Created on `draw.io`, spanning multiple layers of the codebase| added in folder `/docs/img/`
-Declare python models for class imports | creation of `__init__.py` in `src/` | `src/` folder, `src/test/testPredicate.py`
+| Missing Architecture diagram | Created on `draw.io`, spanning multiple layers of the codebase| Path: `docs/img/runtimeOverview.drawio.svg`
+Declare python modules for class imports | creation of `__init__.py` in `src/` | `src/` folder, `src/spec_lang/`
 | Fail fast on invalid rules | `RuleSyntaxError`; `test_from_text_rejects_invalid_rules`, `test_from_text_rejects_two_rules` | `src/rule.py` on `debugging-fixes` (`e90aa1f`) |
 | Immutable `Rule` with rep invariant | `frozen=True`, `check_rep()`; `test_rule_is_immutable`, `test_rule_rep_invariant_checked` | `src/rule.py` on `debugging-fixes` |
 | Aliasing removed | `test_self_reflect_does_not_mutate_shared_user_input` | `src/enforcement.py` on `debugging-fixes` |
 | One shared parser (DRY) | `parse_program()` used by `rule.py`, `interpreter.py`, `test_parse.py` | `src/rule.py` on `debugging-fixes` |
+| Added UML Class diagram | Created on `draw.io` | Path: `/docs/img/agentClassDiagram.drawio.svg` |
+| Added Control flow FSM model | Created on `draw.io` | Path: `docs/img/EnforcementFSM.drawio.svg` |
 
 
 ## Notable Observations
