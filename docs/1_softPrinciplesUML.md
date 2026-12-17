@@ -6,7 +6,6 @@ Status | Owner(s) | Primary Artifacts
 | Partially Implemented | `Zainab Mobin` | `src/rule.py`, `src/agent.py`
 | Partially Implemented | `Zainab Mobin` | Whole codebase (UMLs)
 | Partially Implemented | `Farhan Sajid` | Software principles: `src/rule.py`, `src/interpreter.py`, `src/enforcement.py` (branch `debugging-fixes`, commit `e90aa1f`)
--|-|-
 | Partially Implemented | `Zainab Mobin` | `src/controlled_agent_executor.py`
 
 #### Rubric Explanation 
@@ -69,7 +68,7 @@ def from_text(cls, rule_str:str) -> "Rule":
 - Similarly for other factory methods in `src/agent.py`, replacing Hardcoded return type `Action` with `cls()` ensures class children are successfully catered to.
 
 #### 2. Insufficient diagrams 
-Understanding the codebase for first timers is challenging. THe following UML diagrams are prepared for better documentation:
+Understanding the codebase for first timers is challenging. THe following Architecture diagram was prepared from the codebase for better documentation:
 
 ![Runtime Overview of the system](img/runtimeOverview.drawio.svg)
 
@@ -102,8 +101,10 @@ Class diagrams for ControlledAgentExecutor has been added
 Class diagram for `RuleState`
 
 
-#### 6. FSM modelling for running loop
-The system goes through many states as the results sent by the LLM are parsed by the agent, which has been modelled as a Finite State Machine as follows: 
+#### 6. FSM modelling for Control flow
+The system goes through many states as the results sent by the LLM are parsed by the agent, which has been modelled as a Finite State Machine.
+
+The synchronous AgentExecutor step loop is modelled with rule checks via both iterative loops (step loop and rule scan) and bounded recursion (nested `validate_and_enforce()`).
 
 ![](./img/EnforcementFSM.drawio.svg)
 
@@ -111,12 +112,14 @@ The system goes through many states as the results sent by the LLM are parsed by
 | Claim | Evidence | Location |
 -|-|-
 | Add Polymorphism for return type | return cls() instead of hardcoded Rule/Agent |`src/rule.py: line 36`, `src/agent.py: line(s) 24, 32, 40`|
-| Missing UML diagrams | Created on `draw.io`, spanning multiple layers of the codebase| added in folder `/docs/img/`
+| Missing Architecture diagram | Created on `draw.io`, spanning multiple layers of the codebase| Path: `docs/img/runtimeOverview.drawio.svg`
 Declare python modules for class imports | creation of `__init__.py` in `src/` | `src/` folder, `src/spec_lang/`
 | Fail fast on invalid rules | `RuleSyntaxError`; `test_from_text_rejects_invalid_rules`, `test_from_text_rejects_two_rules` | `src/rule.py` on `debugging-fixes` (`e90aa1f`) |
 | Immutable `Rule` with rep invariant | `frozen=True`, `check_rep()`; `test_rule_is_immutable`, `test_rule_rep_invariant_checked` | `src/rule.py` on `debugging-fixes` |
 | Aliasing removed | `test_self_reflect_does_not_mutate_shared_user_input` | `src/enforcement.py` on `debugging-fixes` |
 | One shared parser (DRY) | `parse_program()` used by `rule.py`, `interpreter.py`, `test_parse.py` | `src/rule.py` on `debugging-fixes` |
+| Added UML Class diagram | Created on `draw.io` | Path: `/docs/img/agentClassDiagram.drawio.svg` |
+| Added Control flow FSM model | Created on `draw.io` | Path: `docs/img/EnforcementFSM.drawio.svg` |
 
 
 ## Notable Observations
