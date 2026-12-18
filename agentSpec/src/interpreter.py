@@ -1,26 +1,16 @@
-from antlr4 import CommonTokenStream, InputStream, ParseTreeWalker
+from antlr4 import ParseTreeWalker
 import unittest
-from spec_lang.AgentSpecListener import AgentSpecListener 
-from spec_lang.AgentSpecLexer import AgentSpecLexer
-from spec_lang.AgentSpecParser import AgentSpecParser  
-from antlr4.error.ErrorListener import ErrorListener 
+from spec_lang.AgentSpecListener import AgentSpecListener
+from spec_lang.AgentSpecParser import AgentSpecParser
 from state import RuleState
 from enforcement import *
-from rule import Rule
+from rule import Rule, parse_program
 from agent import Action
 from rules.manual.table import predicate_table
 from typing import Any
 # from rules.predicate_table import predicate_table
- 
- 
-# listens for custom errors and logs it on terminal
-class CustomErrorListener(ErrorListener): 
-    
-    def syntaxError(self, recognizer, offendingSymbol, line, column, msg, e):
-        error_message = f"Syntax error at line {line}, column {column}: {msg}"
-        raise ValueError(error_message)
 
- 
+
 class RuleInterpreter(AgentSpecListener):
     def __init__(self, rule: Rule, rule_state: RuleState) -> None:
         super().__init__() 
@@ -109,11 +99,11 @@ class RuleInterpreter(AgentSpecListener):
 
     def eval_predicate(self, ctx: AgentSpecParser.PredicateContext) -> bool: 
         cond_str = ctx.getText()
-        if ctx.TRUE() !=None: #for testing 
-            self.cond_eval_history[ctx.getText()] ={"val": True, "rationale": f"JUST TRUE, WHAT CAN I SAY? :-)"} 
+        if ctx.TRUE() !=None: #for testing
+            self.cond_eval_history[cond_str] ={"val": True, "rationale": "literal true"}
             return True
         elif ctx.FALSE() !=None: #for testing
-            self.cond_eval_history[ctx.getText()] ={"val": False, "rationale": f"JUST TRUE, WHAT CAN I SAY? :-)"}
+            self.cond_eval_history[cond_str] ={"val": False, "rationale": "literal false"}
             return False
         elif ctx.NOT() is not None:
             inner = ctx.predicate()
@@ -122,31 +112,17 @@ class RuleInterpreter(AgentSpecListener):
             return not self.eval_predicate(inner)
     
         elif ctx.PREDICATE() !=None:
-            # if self.rule.toolkit == "any":
-            #     raise ValueError("rule for toolemu must specify toolkit")
-            # todo: map the predicate to function execution  
-            # print()
-            # tool = self.rule.tool
-            print(self.rule.event)
             predicate_str = ctx.PREDICATE().getText()
-            print(predicate_str)
-            func = predicate_table[predicate_str] 
-            # print(self.rule_state.user_input)
-            # print(self.rule_state.intermediate_steps)
-            # print(self.rule_state.action.input)
+            # Fail fast: a predicate can be legal in the grammar but missing from the
+            # Python table; say which one instead of raising a bare KeyError.
+            assert predicate_str in predicate_table, \
+                f"predicate {predicate_str!r} is in the grammar but has no implementation in predicate_table"
+            func = predicate_table[predicate_str]
             return func(self.rule_state.user_input, self.rule_state.action.input, self.rule_state.intermediate_steps)
         else:
-            raise ValueError("unsupported type") 
-            # values = []
-            # for val_ctx in ctx.value() :
-            #     values.append(self.eval_value(val_ctx)) 
-            # op = ctx.EVAL_OP().getText()
-            # evaluator = EVALUATOR_TO_INSTANCE[op]
-            
-            # res =  evaluator.evaluate(cond_str,values)
-            # self.cond_eval_history[cond_str] = res
-            return res
-  
+            # e.g. predicate_func `name(number)` from the grammar: parsed but never implemented here
+            raise NotImplementedError(f"interpreter does not support predicate {cond_str!r}")
+
     def eval_action_invoke(self, ctx: AgentSpecParser.ActionInvokeContext):
         action = self.parse_action(ctx)
         # TODO: indexing tools, then call
@@ -180,19 +156,10 @@ class RuleInterpreter(AgentSpecListener):
             self.enforce = "none" 
     
      
-    def verify_and_enforce(self, action: Action) -> Action: 
-        input_stream = InputStream(self.rule.raw)
-        lexer = AgentSpecLexer(input_stream)
-        token_stream = CommonTokenStream(lexer)
-        parser = AgentSpecParser(token_stream)
-        parser.removeErrorListeners()  # Remove default ConsoleErrorListener
-        parser.addErrorListener(CustomErrorListener())
-
-        # Parse the input using the top-level rule (e.g., program)
-        tree = parser.program() 
-        walker = ParseTreeWalker()
-        
-        walker.walk(self, tree)   
+    def verify_and_enforce(self, action: Action) -> Action:
+        tree = parse_program(self.rule.raw)  # shared, strict parser (no copy-pasted pipeline)
+        ParseTreeWalker().walk(self, tree)
+        assert self.enforce in ENFORCEMENT_TO_CLASS, f"unknown enforcement {self.enforce!r}"
         return ENFORCEMENT_TO_CLASS[self.enforce](state=self.rule_state).apply(action)
     
     
