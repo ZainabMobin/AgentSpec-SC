@@ -63,6 +63,9 @@ Issues logged while reviewing the core on `master`, each re-checked on `main` on
 - After PR #5 merged `a2-language` into `main`, the testing branch was rebased onto the new `main` and re-run (77 passed, 7 xfailed) before pushing, instead of merging `main` into it.
 - Conflict noted for the group: `farhan-assignment2-rules` and `arslan-assignment2-rules` both edit the `checks` dict in `pythonrepl.py`, the `PREDICATE` token and the generated lexer. Whoever merges second has to merge the name lists and regenerate the lexer rather than pick one side.
 
+#### 6. Magic Number
+Found in `src.enforcement.py` where the maximum limit for LLM selfreflection was set as 3. This was removed by declaring a final variable and referring from that.
+
 ### Evidence
 
 | Claim | Evidence | Location |
@@ -80,5 +83,6 @@ Issues logged while reviewing the core on `master`, each re-checked on `main` on
 | Mutable default argument | `rules: List[Rule] = []` | `agentSpec/src/controlled_agent_excector.py:195` |
 | Missing field read | `Rule.from_text(...).tool` | `agentSpec/src/gen.py:158` |
 | One commit per branch, rebased onto `main` | commits `e90aa1f`, `76fd814`, `8beb488` | branches `debugging-fixes`, `farhan-assignment2-rules`, `farhan-testing-partitions` |
+| Refactored magic number | declared final const variable `enforcement_limit` | `src.enforcement.py: line 62` |
 
 ## Notable Observations
