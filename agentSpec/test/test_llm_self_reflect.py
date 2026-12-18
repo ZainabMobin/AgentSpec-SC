@@ -28,10 +28,12 @@ partition on merits/critiques: both empty, both non-empty
 partition on intermediate_steps: empty, non-empty
 output: result kind, returned action, plan() call count and arguments, new depth
 
-Bugs found (xfail strict):
-  * a str user_input raises TypeError: plan(**inputs_prime) needs a mapping.
-  * apply() writes the reflection note into state.user_input itself, so a
-    second reflection on the same state sends the note twice.
+Bugs found (fixed by the debugging work, see docs/DEBUGGING.md; the tests
+were xfail strict until then):
+  * a str user_input raised TypeError: plan(**inputs_prime) needs a mapping.
+  * apply() wrote the reflection note into state.user_input itself, so a
+    second reflection on the same state sent the note twice.
+  * apply() returned plan()'s raw langchain AgentAction instead of an Action.
 """
 from llm_fakes import StubPlanningAgent, agent_action
 
@@ -68,7 +70,8 @@ def test_reflection_asks_llm_to_replan():
     result, action = LLMSelfReflect(state=state).apply(BLOCKED)
 
     assert result == EnforceResult.SELF_REFLECT
-    assert action is REPLANNED
+    assert isinstance(action, Action)
+    assert (action.name, action.input) == (REPLANNED.tool, REPLANNED.tool_input)
     assert state.reflection_depth == 1
     (call,) = agent.plan_calls
     assert call["intermediate_steps"] == []
@@ -118,9 +121,7 @@ def test_finish_action_is_not_sent_back_to_llm():
     assert state.reflection_depth == 0
 
 
-# covers: str user_input (bug)
-@pytest.mark.xfail(raises=TypeError, strict=True,
-                   reason="plan(**inputs_prime) fails when user_input is a str")
+# covers: str user_input (was a bug)
 def test_reflection_with_str_user_input():
     state, agent = make_state(user_input=QUESTION)
 
@@ -129,8 +130,7 @@ def test_reflection_with_str_user_input():
     assert result == EnforceResult.SELF_REFLECT
 
 
-# covers: two reflections on the same state (bug: note is added twice)
-@pytest.mark.xfail(strict=True, reason="apply() mutates state.user_input, so reflection notes pile up")
+# covers: two reflections on the same state (was a bug: note was added twice)
 def test_second_reflection_sends_one_note():
     state, agent = make_state(depth=0)
     reflect = LLMSelfReflect(state=state)

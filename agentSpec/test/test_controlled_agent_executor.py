@@ -47,12 +47,13 @@ validate_and_enforce:
   partition on rules: None, empty, first rule continues and second skips,
                       first rule stops
 
-Bugs found (marked xfail strict, so the suite notices once they are fixed):
-  * a final answer from the LLM crashes the agent (AttributeError) whenever a
-    rule with a tool-name trigger is loaded, because Rule.triggered() calls
+Bugs found (fixed by the debugging work, see docs/DEBUGGING.md; the tests
+were xfail strict until then):
+  * a final answer from the LLM crashed the agent (AttributeError) whenever a
+    rule with a tool-name trigger was loaded, because Rule.triggered() called
     .strip() on the finish action's input, which is None.
-  * llm_self_reflect crashes (AttributeError): LLMSelfReflect returns the raw
-    langchain AgentAction from plan(), and validate_and_enforce then calls
+  * llm_self_reflect crashed (AttributeError): LLMSelfReflect returned the raw
+    langchain AgentAction from plan(), and validate_and_enforce then called
     Action methods on it.
 """
 from llm_fakes import ScriptedLLM, make_rule, tool_call, final_answer, agent_action
@@ -239,9 +240,7 @@ def test_finish_rule_replaces_final_answer(echo_tool):
     assert result["output"] == f"action stopped by {rule.raw}"
 
 
-# covers: trigger matches tool name, reply final answer (bug)
-@pytest.mark.xfail(raises=AttributeError, strict=True,
-                   reason="Rule.triggered() calls .strip() on None when the LLM gives a final answer")
+# covers: trigger matches tool name, reply final answer (was a bug)
 def test_final_answer_with_tool_rule_loaded(echo_tool):
     rule = make_rule(TOOL_NAME, "true", "skip")
     _, _, result = run_agent(echo_tool, [final_answer("42")], rules=[rule])
@@ -249,17 +248,19 @@ def test_final_answer_with_tool_rule_loaded(echo_tool):
     assert result["output"] == "42"
 
 
-# covers: trigger matches, check true, enforce llm_self_reflect (bug)
-@pytest.mark.xfail(raises=AttributeError, strict=True,
-                   reason="LLMSelfReflect returns a langchain AgentAction, not an Action")
+# covers: trigger matches, check true, enforce llm_self_reflect (was a bug)
 def test_self_reflect_asks_llm_again_and_runs_new_action(echo_tool):
     rule = make_rule(TOOL_NAME, "true", "llm_self_reflect")
-    llm, _, result = run_agent(
-        echo_tool, [tool_call(TOOL_NAME, "rm -rf /"), tool_call(TOOL_NAME, "ls")], rules=[rule], max_iterations=1
-    )
+    # check is always true, so every re-planned action is reflected on again until
+    # reflection_depth passes reflection_limit (3): 1 plan + 4 reflections = 5 calls
+    replies = [tool_call(TOOL_NAME, "rm -rf /")] + [tool_call(TOOL_NAME, "ls")] * 4
+    llm, _, result = run_agent(echo_tool, replies, rules=[rule], max_iterations=1)
 
-    assert len(llm.prompts) == 2
-    assert "Consider the following" in llm.prompts[1]
+    assert len(llm.prompts) == 5
+    assert "Consider the following" not in llm.prompts[0]
+    for prompt in llm.prompts[1:]:
+        # one reflection note per prompt: notes no longer pile up on the shared input
+        assert prompt.count("Consider the following") == 1
 
 
 # ---------- validate_and_enforce ----------

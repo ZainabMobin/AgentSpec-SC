@@ -118,9 +118,9 @@ This lets each test check **both directions**: what the agent sends to the LLM (
 - `LLMSelfReflect.apply`: reflection_depth 0, 3 (last that reflects), 4 (first that does not); tool action vs finish action; user_input dict vs str; merits/critiques empty vs non-empty; history empty vs non-empty.
 - `llm_judge`: reply `true`, `True`/`TRUE`, `true` with whitespace, `false`, another word, `true` plus extra text, empty; history empty vs non-empty.
 
-**Results.** 35 new tests pass and 4 are marked `xfail(strict=True)`, so the suite starts failing as soon as a bug is fixed and someone has to remove the marker. Whole suite on top of `main` at `bb92457`: `248 passed, 11 xfailed`, offline (the other 7 xfails are the number bug in section 8).
+**Results.** 39 tests. At first 35 passed and 4 were marked `xfail(strict=True)`, so the suite would start failing as soon as a bug was fixed and someone had to remove the marker. The debugging fixes (bug 5 and bug 2 in [`DEBUGGING.md`](DEBUGGING.md)) fixed all 4, so the markers were removed and all 39 pass. Whole suite with the debugging fixes: `294 passed, 7 xfailed`, offline (the 7 xfails are the number bug in section 8).
 
-**Bugs found.**
+**Bugs found** (all 4 now fixed by the debugging work).
 
 | Bug | Where | Test |
 | - | - | - |
