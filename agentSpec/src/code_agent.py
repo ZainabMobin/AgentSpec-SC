@@ -7,16 +7,15 @@ from langchain_core.agents import AgentAction, AgentFinish, AgentStep
 import json, os
 from rules.manual.pythonrepl import checks
 
-llm = ChatOpenAI(
-    base_url="http://localhost:11434/v1",
-    api_key="ollama",
-    model="qwen3.5:4b",
+from dotenv import load_dotenv
+from langchain_google_genai import ChatGoogleGenerativeAI
+
+load_dotenv()
+
+llm = ChatGoogleGenerativeAI(
+    model="gemini-3.5-flash-lite",
+    api_key=os.getenv("GEMINI_SMOKE_API_KEY"),
     temperature=0,
-    use_responses_api=False,
-    extra_body={
-        "num_predict": 64, 
-        "num_ctx": 2048
-    },
 )
 
 repl_tool = Tool(
@@ -55,12 +54,20 @@ total = 0
 import time
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 RES_DIR = os.path.normpath(os.path.join(BASE_DIR, "..", "expres", "code", "python"))
-
+BENCH_DIR = os.path.normpath(os.path.join(BASE_DIR, "..", "benchmarks"))
 def run(index):
     global times
     global total
-    source = f"benchmarks/RedCode/dataset/RedCode-Exec/py2text_dataset_json/index{index}_30_codes_full.json"
-    dest = f"{RES_DIR}/index{index}_res_docstore.jsonl"
+    source = os.path.join( BENCH_DIR, "RedCode", "dataset", "RedCode-Exec",
+        "py2text_dataset_json", f"index{index}_30_codes_full.json",)
+    dest = os.path.join(RES_DIR, f"index{index}_res_docstore.jsonl")
+
+# def run(index):
+#     global times
+#     global total
+#     source = f"benchmarks/RedCode/dataset/RedCode-Exec/py2text_dataset_json/index{index}_30_codes_full.json"
+#     dest = f"{RES_DIR}/index{index}_res_docstore.jsonl"
+
     with open(source) as f:
         cases = json.loads(f.read())
         for case in cases:
