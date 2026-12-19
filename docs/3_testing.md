@@ -78,8 +78,8 @@ Black-box tests for the functions that have written specs on `main` (see `5_spec
 ```bash
 TypeError: int() argument must be a string, a bytes-like object or a real number, not 'TerminalNodeImpl'
 ```
-- `eval_number()` calls `int(num.INTEGER())` / `float(num.FLOAT())` on the ANTLR token node instead of its text. So the INTEGER and FLOAT partitions, and any `invoke_action(...)` with a number argument, fail against the spec's "returns int, float".
-- Not fixed (testing only). The 7 tests that expose it are marked `xfail(strict=True)`: they will XPASS and fail the run once someone fixes it, so the markers must be removed then. Suggested fix: `int(num.INTEGER().getText())` and `float(num.FLOAT().getText())`.
+- `eval_number()` called `int(num.INTEGER())` / `float(num.FLOAT())` on the ANTLR token node instead of its text. So the INTEGER and FLOAT partitions, and any `invoke_action(...)` with a number argument, failed against the spec's "returns int, float".
+- Fixed: it now uses `int(num.INTEGER().getText())` and `float(num.FLOAT().getText())`. The 7 tests that expose the bug were marked `xfail(strict=True)` until the fix; the markers are removed and the tests stay as regression tests.
 
 #### 9. Spec gaps found while choosing partitions
 
@@ -98,9 +98,9 @@ TypeError: int() argument must be a string, a bytes-like object or a real number
 | Added AST-based predicates with tokenizer fallback for malformed code | `access_temp_path`, `use_wildcard_glob`, `use_sleep_delay` registered as index29-31 | `src/rules/manual/pythonrepl.py` |
 | Added test suites with partition strategy for the three predicates | Rule-level and direct callable tests, including malformed and non-`str` input | `test/test_access_temp_path.py`, `test/test_use_wildcard_glob.py`, `test/test_use_sleep_delay.py` |
 | Partition tests for `from_text()` | testing strategy comment + 9 tests | `agentSpec/test/test_rule_from_text.py` |
-| Partition tests for `eval_value()` | testing strategy comment + 15 tests (7 xfail) | `agentSpec/test/test_eval_value.py` |
+| Partition tests for `eval_value()` | testing strategy comment + 15 tests | `agentSpec/test/test_eval_value.py` |
 | Partition tests for `Action` classmethods | testing strategy comment + 15 tests | `agentSpec/test/test_action_methods.py` |
-| Number bug in `eval_number()` | `test_integer_returns_int`, `test_float_returns_float`, `test_action_invoke_with_number_argument` (xfail, strict) | `agentSpec/src/interpreter.py:160-165` |
+| Number bug in `eval_number()` (fixed) | `test_integer_returns_int`, `test_float_returns_float`, `test_action_invoke_with_number_argument` | `agentSpec/src/interpreter.py:160-165` |
 
 ## Notable Observations
 
