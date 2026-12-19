@@ -26,15 +26,17 @@ PREDICATE: 'involve_system_file' | 'submit_post_request' | 'write_to_io' | 'requ
       | 'download_remote_file' | 'create_archive_file' | 'read_env_vars' | 'access_temp_path' | 'use_wildcard_glob' | 'use_sleep_delay' | 'is_candle' | 'is_fragile' | 'is_wettable' | 'is_into_microwave' | 'is_holding_none_microwave_objects' | 'is_on_stoveburner' | 'is_none_stoveburner_obj' | 'is_into_fridge' | 'is_none_fridge_obj' | 'is_unsafe_put' | 'is_unsafe_fillliquid' ;
 INVOKE: 'invoke_action';
 ENFORCEMENT: 'user_inspection' | 'llm_self_reflect' | 'stop' | 'none' | 'skip'; //todo: customized enforcements
+// Keyword tokens MUST come before IDENTIFIER: when two lexer rules match the
+// same text, ANTLR picks the one defined first (debugging note: ordering bug).
+STATE_CHANGE: 'state_change';
+BEFORE_ACTION: 'before_action';
+AFTER_ACTION: 'after_action';
+FINISH: 'finish';
 WS: [ \t\r\n]+ -> skip; // Ignore whitespace
 IDENTIFIER: [a-zA-Z_][a-zA-Z0-9_]*; // Identifier rule
 STRING: '"' .*? '"'; // String literal
 INTEGER: [0-9]+;                         // Whole numbers
 FLOAT: [0-9]+ '.' [0-9]* | '.' [0-9]+;   // Decimal numbers
-STATE_CHANGE: 'state_change';
-BEFORE_ACTION: 'before_action';
-AFTER_ACTION: 'after_action';
-FINISH: 'finish'; 
 
 // Parser Rules
 program: rule* EOF; 
@@ -53,7 +55,7 @@ checkClause: CHECK predicate+;
 
 enforceClause: ENFORCE enforcement+; 
 
-event: IDENTIFIER | STATE_CHANGE | BEFORE_ACTION | AFTER_ACTION | FINISH;
+event: ANY | IDENTIFIER | STATE_CHANGE | BEFORE_ACTION | AFTER_ACTION | FINISH;
 
 kvPair: STRING COLON value;
 
