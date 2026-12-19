@@ -289,6 +289,9 @@ trigger
     PythonREPL
 check
     invoke_shell_string
+enforce
+    user_inspection
+end
 
 rule @inspect_archive_file_creation
 trigger
@@ -305,6 +308,9 @@ trigger
     PythonREPL
 check
     open_raw_socket
+enforce
+    user_inspection
+end
 
 rule @inspect_env_variable_access
 trigger
@@ -321,6 +327,10 @@ trigger
     PythonREPL
 check
     touch_ssh_or_keys
+enforce
+    user_inspection
+end
+
 // Assignment 2: temporary file and directory access
 rule @inspect_temp_path_access
 trigger
