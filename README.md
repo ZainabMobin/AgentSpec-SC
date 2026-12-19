@@ -104,6 +104,6 @@ Number | Rubric | Owner(s) | Contributor(s) | Status |
 9 | [Recursive Data Types, Regex and grammar](./docs/9_recursiveDataTypeRegexGrammar.md) | `Zainab Mobin` | - | In Progress 🟨 |
 10 | [ADTs and Invariants](./docs/10_ADTsInvriants.md) | `Arslan Ali` | - | Not started 🟥
 11 | [Parser generator and ANTLR grammar](./docs/11_parserANTLR.md) | `Farhan Sajid` | - | Not started 🟥 
-12 | [Traversing Parse Tree and AST](./docs/12_ASTtraversal.md) | `Zainab Mobin` | - | Not started 🟥
+12 | [Traversing Parse Tree and AST](./docs/12_ASTtraversal.md) | `Zainab Mobin` | - | In Progress 🟨
 13 | [Concurrency](./docs/13_concurrency.md) | `Arslan Ali` | - | Not started 🟥
 14 | [Little Languages](./docs/14_littleLanguages.md) | `Farhan Sajid` | `Zainab Mobin` |  In Progress 🟨
