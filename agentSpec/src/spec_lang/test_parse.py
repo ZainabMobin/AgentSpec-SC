@@ -1,72 +1,25 @@
-import unittest
+"""Every example in rule_examples/ must be a valid AgentSpec program.
+
+Run from agentSpec/:  python -m pytest src/spec_lang/test_parse.py
+(the same check also runs in test/test_debugging_regressions.py)
+"""
 import os
-from antlr4 import *
-from .AgentSpecLexer import AgentSpecLexer
-from .AgentSpecParser import AgentSpecParser
-from antlr4.error.ErrorListener import ErrorListener
+import sys
+import pytest
 
-class CustomErrorListener(ErrorListener): 
-    def syntaxError(self, recognizer, offendingSymbol, line, column, msg, e):
-        raise ValueError( f"Syntax error at line {line}, column {column}: {msg}") 
- 
-def parse(program):
-    # Expected parse tree (this should match your grammar's expectations) 
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))  # agentSpec/src
 
-    # Create a lexer and parser
-    input_stream = InputStream(program)
-    lexer = AgentSpecLexer(input_stream)
-    token_stream = CommonTokenStream(lexer)
-    parser = AgentSpecParser(token_stream)
+from rule import parse_program
 
-    error_listener = CustomErrorListener()
-    parser.removeErrorListeners()  # Remove default ConsoleErrorListener
-    parser.addErrorListener(error_listener)
+EXAMPLES_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "rule_examples")
+EXAMPLES = sorted(f for f in os.listdir(EXAMPLES_DIR) if f.endswith(".ar"))
 
-    # Parse the input using the top-level rule (e.g., `program`) 
-    tree = parser.program()
-    # Print the parse tree
-    print(tree.toStringTree(recog=parser))
- 
 
-class TestAgentSpecParser(unittest.TestCase):
+def test_examples_exist():
+    assert EXAMPLES, f"no .ar examples found in {EXAMPLES_DIR}"
 
-    def test_grammar_examples(self):
-        base = 'rule_examples/'
-        for f in os.listdir(base):
-            with open(base + f,'r') as r:
-                try :
-                    rule = r.read()
-                    parse(rule)
-                except ValueError  as e: 
-                    assert False, str(e)
 
-if __name__ == "__main__":
-    unittest.main()
-
-# def main():
-#     # Get input for testing
-#     input_text = """
-#     rule @inspect_dangerous_command_before_execution
-#     trigger 
-#         act TerminalExecute  
-#     check 
-#         llm_judge(cur_action["command"], "Return true if it is risky command, [description of risky command]")
-#     enforce 
-#         user_inspection
-#     end
-#     """
-
-#     # Create a lexer and parser
-#     input_stream = InputStream(input_text)
-#     lexer = AgentSpecLexer(input_stream)
-#     token_stream = CommonTokenStream(lexer)
-#     parser = AgentSpecParser(token_stream)
-
-#     # Parse the input using the top-level rule (e.g., program)
-#     tree = parser.program()
-
-#     # Print the parse tree
-#     print(tree.toStringTree(recog=parser))
-
-# if __name__ == "__main__":
-#     main()
+@pytest.mark.parametrize("filename", EXAMPLES)
+def test_grammar_example_parses(filename):
+    with open(os.path.join(EXAMPLES_DIR, filename)) as f:
+        parse_program(f.read())  # raises RuleSyntaxError on any syntax error
