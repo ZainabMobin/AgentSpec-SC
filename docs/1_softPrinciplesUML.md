@@ -5,7 +5,8 @@ Status | Owner(s) | Primary Artifacts
 -|-|-
 | Partially Implemented | `Zainab Mobin` | `src/rule.py`, `src/agent.py`
 | Partially Implemented | `Zainab Mobin` | Whole codebase (UMLs)
-| Partially Implemented | `Farhan Sajid` | Software principles: `src/rule.py`, `src/interpreter.py`, `src/enforcement.py` (branch `debugging-fixes`, commit `e90aa1f`)
+| Partially Implemented | `Farhan Sajid` | Software principles: `src/rule.py`, `src/interpreter.py`, `src/enforcement.py` (branch `farhan-debugging-fixes`, commit `8bc722f`)
+| Implemented | `Farhan Sajid` | UML sequence diagram of rule loading and rule checking (`docs/img/ruleCheckSequence.drawio.svg`)
 | Partially Implemented | `Zainab Mobin` | `src/controlled_agent_executor.py`
 
 #### Rubric Explanation 
@@ -82,7 +83,7 @@ Understanding the codebase for first timers is challenging. THe following Archit
 
 #### 4. Software principles applied to the rule core (Farhan Sajid)
 
-The three 6.031 goals (safe from bugs, easy to understand, ready for change) were used to judge the core and to choose fixes. Work is on branch `debugging-fixes` (old `src/` layout, not merged into `main`).
+The three 6.031 goals (safe from bugs, easy to understand, ready for change) were used to judge the core and to choose fixes. Work is on branch `farhan-debugging-fixes` (commit `8bc722f`, rebased on `main`, not merged yet).
 
 - **Safe from bugs: fail fast.** `Rule.from_text` printed syntax errors and returned a broken `Rule`. It now raises `RuleSyntaxError` with line and column, and rejects text with zero or several rules. Turning this on showed that 30 of the 42 shipped `.ar` rules never parsed.
 - **Safe from bugs: immutability and rep invariant.** `Rule` is now a frozen pydantic model with a documented rep invariant, abstraction function and a `check_rep()` that runs on every construction, so a rule cannot change after it has been checked.
@@ -108,18 +109,31 @@ The synchronous AgentExecutor step loop is modelled with rule checks via both it
 
 ![](./img/EnforcementFSM.drawio.svg)
 
+#### 7. UML sequence diagram of the rule core (Farhan Sajid)
+
+The class diagram and the FSM above show the agent's structure and its states. They don't show the order of calls between `rule.py`, `interpreter.py` and `enforcement.py`, so a UML sequence diagram was drawn for that, from the code on `farhan-debugging-fixes`. It has two phases:
+
+- **Loading a rule.** `Rule.from_text` sends the text to the shared `parse_program()`. A syntax error, or text with zero or several rules, raises `RuleSyntaxError` straight back to the caller. Otherwise a frozen `Rule` is built and `check_rep()` runs on it.
+- **Checking one planned action.** `validate_and_enforce` loops over the rules. For each rule that `triggered()` matches, a new `RuleInterpreter` parses the rule again, evaluates its predicates through `predicate_table` (stopping at the first false one), looks up the enforcement in `ENFORCEMENT_TO_CLASS` and calls `apply()`. The `EnforceResult` then decides: continue with the next rule, skip, stop, or self-reflect, which calls `validate_and_enforce` again on the new action.
+
+The yellow notes mark where the principles in section 4 act in the flow (fail fast, DRY, immutability, no aliasing).
+
+![Sequence diagram of rule loading and rule checking](./img/ruleCheckSequence.drawio.svg)
+*Figure: UML sequence diagram of rule loading (`Rule.from_text`) and rule checking (`validate_and_enforce`)*
+
 ### Evidence
 | Claim | Evidence | Location |
 -|-|-
 | Add Polymorphism for return type | return cls() instead of hardcoded Rule/Agent |`src/rule.py: line 36`, `src/agent.py: line(s) 24, 32, 40`|
 | Missing Architecture diagram | Created on `draw.io`, spanning multiple layers of the codebase| Path: `docs/img/runtimeOverview.drawio.svg`
 Declare python modules for class imports | creation of `__init__.py` in `src/` | `src/` folder, `src/spec_lang/`
-| Fail fast on invalid rules | `RuleSyntaxError`; `test_from_text_rejects_invalid_rules`, `test_from_text_rejects_two_rules` | `src/rule.py` on `debugging-fixes` (`e90aa1f`) |
-| Immutable `Rule` with rep invariant | `frozen=True`, `check_rep()`; `test_rule_is_immutable`, `test_rule_rep_invariant_checked` | `src/rule.py` on `debugging-fixes` |
-| Aliasing removed | `test_self_reflect_does_not_mutate_shared_user_input` | `src/enforcement.py` on `debugging-fixes` |
-| One shared parser (DRY) | `parse_program()` used by `rule.py`, `interpreter.py`, `test_parse.py` | `src/rule.py` on `debugging-fixes` |
+| Fail fast on invalid rules | `RuleSyntaxError`; `test_from_text_rejects_invalid_rules`, `test_from_text_rejects_two_rules` | `src/rule.py` on `farhan-debugging-fixes` (`8bc722f`) |
+| Immutable `Rule` with rep invariant | `frozen=True`, `check_rep()`; `test_rule_is_immutable`, `test_rule_rep_invariant_checked` | `src/rule.py` on `farhan-debugging-fixes` |
+| Aliasing removed | `test_self_reflect_does_not_mutate_shared_user_input` | `src/enforcement.py` on `farhan-debugging-fixes` |
+| One shared parser (DRY) | `parse_program()` used by `rule.py`, `interpreter.py`, `test_parse.py` | `src/rule.py` on `farhan-debugging-fixes` |
 | Added UML Class diagram | Created on `draw.io` | Path: `/docs/img/agentClassDiagram.drawio.svg` |
 | Added Control flow FSM model | Created on `draw.io` | Path: `docs/img/EnforcementFSM.drawio.svg` |
+| Added UML sequence diagram of the rule core | Drawn from `Rule.from_text`, `validate_and_enforce`, `RuleInterpreter.verify_and_enforce`, `Enforcement.apply`; opens in `draw.io` | Path: `docs/img/ruleCheckSequence.drawio.svg` |
 
 
 ## Notable Observations
