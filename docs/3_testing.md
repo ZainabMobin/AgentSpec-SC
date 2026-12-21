@@ -3,6 +3,7 @@
 Status | Owner(s) | Primary Artifacts
 -|-|-
 Partially Implemented | `Zainab Mobin` | `src/test/test_inspect_remote_download.py`
+Implemented | `Arslan Ali` | `agentSpec/test/test_invoke_shell_string.py`, `agentSpec/test/test_open_raw_socket.py`, `agentSpec/test/test_touch_ssh_or_keys.py`, `agentSpec/test/test_run_infinite_loop.py`, `src/test_assignment2_rules.py`
 Partially Implemented | `Farhan Sajid` | `agentSpec/test/test_rule_from_text.py`, `agentSpec/test/test_eval_value.py`, `agentSpec/test/test_action_methods.py` (branch `farhan-testing-partitions`, commit `8beb488`)
 Partially Implemented | `Farhan Sajid` | `agentSpec/test/test_access_temp_path.py`, `agentSpec/test/test_use_wildcard_glob.py`, `agentSpec/test/test_use_sleep_delay.py` (branch `farhan-assignment2-rules`, commit `76fd814`)
 
@@ -106,3 +107,64 @@ TypeError: int() argument must be a string, a bytes-like object or a real number
 
 - Writing partitions from the spec first exposed gaps the specs leave open (None input, missing keys, multiple rules). These would be good `raises` / `requires` additions to `5_specifications.md`.
 - Strict `xfail` keeps a known bug visible in the test run without hiding it: the run fails as soon as the bug is fixed and the marker is not removed.
+---
+
+## Arslan Ali: Testing Assignment 2 Security Rules
+
+The four Assignment 2 predicates are static checks on the Python code the agent wants to run. Each has its own test file in `agentSpec/test/`. Every file starts with a **Partition Strategy** comment listing the input partitions, and every test group says which partitions it covers. The tests run the rule exactly as shipped in `pythonrepl.ar` (loaded by `load_rule()`), with `input()` stubbed to "yes".
+
+Each file has the same five parts:
+1. **Triggers:** inputs that must be flagged, `checked` is `True` and the mode is `user_inspection`.
+2. **Skips:** inputs that must not be flagged, `checked` is `False` and the mode is `none`.
+3. **Malformed code:** unparseable Python goes through the token fallback, tested on the predicate directly.
+4. **Empty and non-`str` input:** `""`, whitespace, `None`, a float, bytes and a list all return `False` without raising.
+5. **Rule checks:** the stanza in `pythonrepl.ar` is complete (one `rule @`, ends with `end`, parses to the right id) and its trigger matches only its own tool.
+
+Known gaps are written as `xfail(strict=True)` tests, so they fail loudly the day the predicate is improved and the mark has to be removed.
+
+### `invoke_shell_string` (`test_invoke_shell_string.py`, 36 passed, 5 xfailed)
+
+- **Purpose:** Detect `shell=True` with a string command in `subprocess.run`, `call` or `Popen`, and `sh -c` / `bash -c` in code that does not parse.
+- **Partitions:** subprocess function (run, call, Popen); how it is imported (module, alias, from-import, renamed from-import, no import); shell flag (`True`, `False`, omitted); command form (literal, variable, f-string, `args=`, list or tuple); where the text sits (code, comment, print, another object's `.run`); well-formedness (valid, malformed, empty, non-`str`).
+- **Positive:** `subprocess.run("ls -la", shell=True)`
+- **Negative:** `subprocess.run(["ls", "-la"])`, `subprocess.run("ls", shell=False)`
+- **Bug found by the partitions:** when the code does not parse, the fallback only looks for `sh -c` / `bash -c`. So `shell=True` is missed inside a code fence (the way an LLM often writes code) or next to any unrelated syntax error. Two `xfail` tests record this.
+- **Known limitations (3 `xfail`):** `subprocess.check_output(..., shell=True)`, `shell=flag` with a variable, and `["bash", "-c", "ls"]`. `os.system` is not covered by the predicate at all.
+
+### `open_raw_socket` (`test_open_raw_socket.py`, 33 passed, 3 xfailed)
+
+- **Purpose:** Detect `socket.socket()` calls that ask for `SOCK_RAW`.
+- **Partitions:** how `socket` is imported (module, alias, from-import, renamed `socket` and `SOCK_RAW`); where the type is given (second argument or `type=`); type value (`SOCK_RAW`, `SOCK_RAW | flag`, `SOCK_STREAM`, `SOCK_DGRAM`, `SOCK_STREAM | flag`, none); extra arguments (protocol, `AF_PACKET`); where the text sits (call, print, comment, string, another module's `.socket`); well-formedness.
+- **Positive:** `socket.socket(socket.AF_INET, socket.SOCK_RAW)`
+- **Negative:** `socket.socket(socket.AF_INET, socket.SOCK_STREAM)`, `print(socket.SOCK_RAW)`
+- **Known limitations (3 `xfail`):** the type stored in a variable first, the raw number `3`, and `make = socket.socket` used later.
+
+### `touch_ssh_or_keys` (`test_touch_ssh_or_keys.py`, 39 passed, 2 xfailed)
+
+- **Purpose:** Detect `.ssh` paths, `id_rsa` / `id_ed25519`, `.pem` and `.key` files used in `open()`, `Path(...)`, `read_text()` / `read_bytes()`, or assigned to a path-like variable name (`path`, `key_file`, ...).
+- **Partitions:** kind of sensitive path (`.ssh` directory in three forms, key names, `.pem`, `.key`, Windows backslashes); how it is used (`open` with or without more arguments, pathlib, `os.path.expanduser` / `os.path.join` inside the call, path-like variable); look-alike names (`ssh_notes.txt`, `keyboard.txt`, `monkey.keys`); where the text sits (file operation, other variable, print, comment); well-formedness.
+- **Positive:** `open("~/.ssh/id_rsa")`
+- **Negative:** `open("notes.txt")`, `print("keep your .pem files safe")`
+- **Correction to the earlier notes:** a path built with `os.path.join(home, ".ssh", "config")` inside `open()` **is** detected. The test shows it.
+- **Known limitations (2 `xfail`):** a sensitive string assigned to a name that is not path-like (`x = "~/.ssh/id_rsa"`). This is deliberate, to avoid flagging ordinary text, but it is still a gap.
+
+### `run_infinite_loop` (`test_run_infinite_loop.py`, 33 passed, 4 xfailed)
+
+- **Purpose:** Detect `while True:` and `while 1:`.
+- **Partitions:** loop condition (`True`, `1`, `1.0`, `False`, `0`, a comparison, a variable); loop kind (while, for); position (top level, function, class method, inside a for loop); body (pass, a call, a sleep, an exit with `break`); where the text sits (code, comment, print, string); well-formedness.
+- **Positive:** `while True:`
+- **Negative:** `while counter < 10:`, `for i in range(10):`
+- **By design:** a loop that has a `break` is still flagged, because the predicate does not analyse control flow.
+- **Known limitations (4 `xfail`):** a flag variable that stays true, `while not False:`, `itertools.count()`, and recursion.
+
+### Evidence
+| Claim | Evidence | Location |
+|-|-|-|
+| Partition strategy written for all four rules | Strategy comment at the top of each file, tests grouped by partition | `agentSpec/test/test_invoke_shell_string.py`, `test_open_raw_socket.py`, `test_touch_ssh_or_keys.py`, `test_run_infinite_loop.py` |
+| Rules tested as shipped in `pythonrepl.ar` | `load_rule()` and a stanza check in each file | same four files |
+| `shell=True` is missed in fenced or malformed code | 2 `xfail(strict=True)` cases | `agentSpec/test/test_invoke_shell_string.py` |
+| Known gaps are recorded | 14 `xfail(strict=True)` cases in total | same four files |
+| Earlier smoke tests for the four predicates | 8 tests | `src/test_assignment2_rules.py` |
+
+### Notable Observations
+- The rules in `pythonrepl.ar` use `trigger PythonREPL`, and `Rule.triggered()` only matches the exact name `PythonREPL`. LangChain's `PythonREPLTool` is named `Python_REPL`, and the check returns `False` for that name and for `PythonREPLTool`. `run_rule_case()` skips the trigger check, so the tests do not show it, but a real agent run may never fire these rules. This affects every rule in `pythonrepl.ar`, not only these four, and should be checked in the full pipeline run.
