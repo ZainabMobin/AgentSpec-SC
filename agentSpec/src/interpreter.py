@@ -46,11 +46,6 @@ class RuleInterpreter(AgentSpecListener):
             if key_tok is None:
                 raise ValueError("Missing string within brackets")
 
-            inner_val = self.eval_value(ctx.value())
-            key_tok = ctx.STRING()
-            if key_tok is None:
-                raise ValueError("Missing string key within brackets")
-
             raw_key = key_tok.getText()
 
             # check it fits the "STRING" format 
@@ -155,8 +150,20 @@ class RuleInterpreter(AgentSpecListener):
         else : 
             self.enforce = "none" 
     
-     
     def verify_and_enforce(self, action: Action) -> Action:
+        """
+        requires: action is an Action (not None).
+                  self.rule.raw is one syntactically valid AgentSpec rule whose
+                  check clause only uses predicates registered in predicate_table
+                  and whose enforce clause is a key of ENFORCEMENT_TO_CLASS
+                  ("none", "skip", "llm_self_reflect", "user_inspection", "stop").
+        effects:  parses self.rule.raw via the shared strict parser, walks the
+                  parse tree, evaluates predicates against self.rule_state, and
+                  applies the mapped enforcement to action. Does not modify
+                  action or self.rule.
+        raises:   RuleSyntaxError / ValueError if self.rule.raw has a syntax error,
+                  or AssertionError if self.enforce is not in ENFORCEMENT_TO_CLASS.
+        """
         tree = parse_program(self.rule.raw)  # shared, strict parser (no copy-pasted pipeline)
         ParseTreeWalker().walk(self, tree)
         assert self.enforce in ENFORCEMENT_TO_CLASS, f"unknown enforcement {self.enforce!r}"

@@ -1,8 +1,10 @@
 from typing import Any
 from antlr4 import CommonTokenStream, InputStream, ParseTreeWalker
+import unittest
 from antlr4.error.ErrorListener import ErrorListener
+from enum import Enum
 from pydantic import BaseModel, ConfigDict
-from spec_lang.AgentSpecListener import AgentSpecListener
+from spec_lang.AgentSpecListener import AgentSpecListener 
 from spec_lang.AgentSpecLexer import AgentSpecLexer
 from spec_lang.AgentSpecParser import AgentSpecParser
 
@@ -84,16 +86,6 @@ class Rule(BaseModel):
         assert self.raw.strip(), "rule source text must not be empty"
 
     def triggered(self, action_name: str, input: Any) -> bool:
-        """
-        @param action_name name of the tool/action the agent is about to run
-        @param input that action's input; a command string for terminal-like tools,
-               but may be a dict (structured tools) or None
-        @returns true iff this rule fires for the action: the event is `any`, the
-                 event equals action_name, or input is a string whose leading words are
-                 exactly the event's words (underscores in the event stand for spaces).
-                 Matching is by whole words, so event `rm` matches "rm -rf x" but
-                 NOT "rmdir x".
-        """
         if self.event == "any" or action_name == self.event:
             return True
         if not isinstance(input, str):
@@ -111,6 +103,19 @@ class Rule(BaseModel):
     #         syntactically valid rule
     @classmethod
     def from_text(cls, rule_str: str) -> "Rule":
+        """
+        requires: rule_str is a str holding one rule written in the AgentSpec
+                    language (see spec_lang/AgentSpec.g4), with a rule clause
+                    ("rule @<id>") and a trigger clause ("trigger <event>").
+        effects:  returns a Rule r such that
+                    r.raw   is rule_str,
+                    r.id    is the identifier after "@" in the rule clause,
+                    r.event is the text of the event in the trigger clause
+                            (e.g. "TerminalExecute", "finish").
+                    If rule_str holds several rules, r.id and r.event come from the
+                    last one.
+                    Does not modify its argument.
+        """
         tree = parse_program(rule_str)
         rule_parser = RuleParser()
         ParseTreeWalker().walk(rule_parser, tree)
