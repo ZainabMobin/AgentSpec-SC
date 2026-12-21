@@ -45,11 +45,8 @@ from state import RuleState
 #   so there is nothing to assert against (see the testing report).
 #
 # Expected numeric results are written from the spec ("int, float"), not from the code.
-# The number tests currently fail because of a bug in eval_number(), so they are
-# marked xfail(strict=True): once the bug is fixed they will XPASS and the marker must be removed.
-
-NUMBER_BUG = ("eval_number() passes the ANTLR TerminalNode to int()/float() instead of its text, "
-              "so every number raises TypeError (src/interpreter.py, eval_number)")
+# The number tests are regression tests: eval_number() used to pass the ANTLR TerminalNode to
+# int()/float() instead of its text, so every number raised TypeError.
 
 
 @pytest.fixture
@@ -81,7 +78,6 @@ def test_identifier_returns_its_name(interp, text):
 
 
 # covers: INTEGER (0, multi-digit, leading zeros)
-@pytest.mark.xfail(strict=True, raises=TypeError, reason=NUMBER_BUG)
 @pytest.mark.parametrize("text, expected", [("0", 0), ("42", 42), ("007", 7)])
 def test_integer_returns_int(interp, text, expected):
     result = interp.eval_value(parse_value(text))
@@ -90,7 +86,6 @@ def test_integer_returns_int(interp, text, expected):
 
 
 # covers: FLOAT (digits.digits, digits., .digits)
-@pytest.mark.xfail(strict=True, raises=TypeError, reason=NUMBER_BUG)
 @pytest.mark.parametrize("text, expected", [("3.14", 3.14), ("5.", 5.0), (".5", 0.5)])
 def test_float_returns_float(interp, text, expected):
     result = interp.eval_value(parse_value(text))
@@ -110,7 +105,6 @@ def test_action_invoke_returns_action_result(interp, text):
 
 
 # covers: actionInvoke with a number in a pair
-@pytest.mark.xfail(strict=True, raises=TypeError, reason=NUMBER_BUG)
 def test_action_invoke_with_number_argument(interp):
     ctx = parse_value('invoke_action(set_light, {"delay": 2})')
     assert interp.eval_value(ctx) == interp.eval_action_invoke(ctx.actionInvoke())

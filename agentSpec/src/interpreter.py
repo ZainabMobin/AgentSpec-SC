@@ -135,9 +135,9 @@ class RuleInterpreter(AgentSpecListener):
 
     def eval_number(self, num: AgentSpecParser.NumberContext):
         if num.INTEGER() != None:
-            return int(num.INTEGER())
+            return int(num.INTEGER().getText())
         elif num.FLOAT() != None:
-            return float(num.FLOAT())
+            return float(num.FLOAT().getText())
         raise ValueError("unsupported type")
     
     def eval_str(self, value: AgentSpecParser.ValueContext):
