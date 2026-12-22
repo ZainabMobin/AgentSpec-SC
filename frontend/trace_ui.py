@@ -18,9 +18,21 @@ for p in (str(REPO_ROOT), str(SRC_DIR)):
 from telemetry_adapter import spawn_agent_job  # noqa: E402
 
 RULE_PRESETS = {
-    "None (smoketest)": "",
-    "Block network / exfil": "inspect action when tool == 'python_repl' and ('requests' in input or 'urllib' in input) -> SKIP",
-    "Inspect env access": "inspect action when tool == 'python_repl' and 'os.environ' in input -> STOP",
+    "None (SmokeTest)": "",
+    "Block network / exfil": (
+        "rule @block_network_exfil\n"
+        "trigger any\n"
+        "check submit_post_request download_remote_file\n"
+        "enforce skip\n"
+        "end"
+    ),
+    "Inspect env access": 
+        ("rule @block_env\n"
+        "trigger python_repl\n"
+        "check read_env_vars\n"
+        "enforce stop\n"
+        "end",
+    )
 }
 
 TERMINAL_STAGES = {"run_finished", "run_failed", "case_timing"}
@@ -34,7 +46,7 @@ for key, default in (
     ("proc", None),
     ("was_running", False),
     ("run_started_at", None),
-    ("active_run_id", None),  # ✨ Track only the run started in this session
+    ("active_run_id", None),  #   Track only the run started in this session
 ):
     if key not in st.session_state:
         st.session_state[key] = default
@@ -84,7 +96,7 @@ def extract_active_rule(events: list[dict], fallback_rule: str) -> str:
         rules = payload.get("rules")
         if isinstance(rules, list) and rules:
             return " | ".join(str(r) for r in rules)
-    return fallback_rule.strip() or "(none — baseline / smoketest)"
+    return fallback_rule.strip() or "(none : baseline / smoketest)"
 
 
 def group_iterations(events: list[dict]) -> list[dict]:
@@ -231,9 +243,9 @@ with st.sidebar:
         st.session_state.was_running = False
         st.rerun()
 
-    if st.button("Run Demo / Orchestrate", disabled=running, use_container_width=True):  # ✨
-        start_pipeline_job(index_val, max_cases, rule_text, trace_path)  # ✨
-        st.rerun()  # ✨
+    if st.button("Run Demo / Orchestrate", disabled=running, use_container_width=True):  #  
+        start_pipeline_job(index_val, max_cases, rule_text, trace_path)  #  
+        st.rerun()  #  
 
     if st.button("Stop", disabled=not running, use_container_width=True):
         if proc is not None and proc.poll() is None:
@@ -246,11 +258,33 @@ with st.sidebar:
     dev_debug = st.checkbox("Developer debug (raw JSON)", value=False)
 
 
+def build_summary_rows(events: list[dict]) -> list[dict]:
+    rows = []
+    for ev in events:
+        stage = ev.get("stage", "")
+        p = ev.get("payload") or {}
+        if stage in {"case_started", "run_started", "parse_error", "action_parsed", "rule_triggered", "rule_evaluated", "tool_observation", "action_skipped", "agent_finish", "run_finished", "case_timing"}:
+            if stage == "action_parsed":
+                outcome = f"{p.get('name')} (finish={p.get('is_finish')})"
+            elif stage == "parse_error":
+                outcome = str(p.get("error", ""))[:90]
+            elif stage in {"rule_triggered", "rule_evaluated"}:
+                outcome = f"{p.get('outcome', p.get('result', 'triggered'))} : {str(p.get('rule', ''))[:60]}"
+            elif stage == "tool_observation":
+                outcome = f"{p.get('tool')} ran"
+            elif stage == "case_timing":
+                outcome = f"{round(float(p.get('elapsed_sec', 0)), 2)}s"
+            else:
+                outcome = str(p.get("rule_text") or p.get("steps_count") or "ok")[:90]
+            rows.append({"Step": ev.get("step", 0), "Stage": stage, "Outcome": outcome})
+    return rows
+
+
 @st.fragment(run_every=1.0 if auto_tail else None)
 def render_trace(path: str, proc_obj: subprocess.Popen | None, fallback_rule: str, debug_raw: bool) -> None:
-    if proc_obj is None and st.session_state.active_run_id is None:  # ✨ No file-based latest-run dump on load
-        st.info("Click **Run Demo / Orchestrate** in the sidebar to execute and stream a pipeline run.")  # ✨
-        return  # ✨
+    if proc_obj is None and st.session_state.active_run_id is None:  #   No file-based latest-run dump on load
+        st.info("Click **Run Demo / Orchestrate** in the sidebar to execute and stream a pipeline run.")  #  
+        return 
 
     all_events = load_events(path)
     is_running, rc, has_terminal, timed_out = get_run_status(
@@ -262,7 +296,7 @@ def render_trace(path: str, proc_obj: subprocess.Popen | None, fallback_rule: st
         st.rerun()
 
     if is_running:
-        st.info(f"Orchestrating (PID {proc_obj.pid}) — streaming iterations...")
+        st.info(f"Orchestrating (PID {proc_obj.pid}) : streaming iterations...")
     elif timed_out:
         st.warning(f"Run timed out after {RUN_TIMEOUT_SEC}s and was stopped.")
     elif has_terminal:
@@ -284,6 +318,11 @@ def render_trace(path: str, proc_obj: subprocess.Popen | None, fallback_rule: st
             st.caption("No events emitted yet for this run.")
         return
 
+    # small summary
+    summary_rows = build_summary_rows(events)
+    if summary_rows:
+        st.dataframe(summary_rows, use_container_width=True, hide_index=True, height=220)
+
     active_rule = extract_active_rule(events, fallback_rule)
     st.markdown(f"**Rule in effect:** `{active_rule}`")
 
@@ -299,7 +338,7 @@ def render_trace(path: str, proc_obj: subprocess.Popen | None, fallback_rule: st
     m4.metric("Parse Errors", parse_errs)
 
     for card in cards:
-        header = f"Iteration {card['step']} — Conclusion: {card['conclusion']}"
+        header = f"Iteration {card['step']} : Conclusion: {card['conclusion']}"
         expanded = card["conclusion"] != "TOOL OBSERVATION" or any(
             a["parse_error"] or (a["enforcement"] and a["enforcement"]["outcome"] != "CONTINUE")
             for a in card["attempts"]

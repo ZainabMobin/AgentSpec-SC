@@ -103,7 +103,7 @@ class ControlledAgentExecutor(AgentExecutor) :
                     "rule_triggered",
                     step=step,
                     depth=depth,
-                    reflection_depth=getattr(state, "reflection_depth", depth),  # ✨
+                    reflection_depth=getattr(state, "reflection_depth", depth),  #  
                     rule=getattr(rule, "raw", str(rule)),
                     action_name=action.name,
                     action_input=action.input,
@@ -114,10 +114,10 @@ class ControlledAgentExecutor(AgentExecutor) :
                     "rule_evaluated",
                     step=step,
                     depth=depth,
-                    reflection_depth=getattr(state, "reflection_depth", depth),  # ✨
+                    reflection_depth=getattr(state, "reflection_depth", depth),  #  
                     rule=getattr(rule, "raw", str(rule)),
                     result=str(res),
-                    outcome=res.name if hasattr(res, "name") else str(res),  # ✨ Clean UI label
+                    outcome=res.name if hasattr(res, "name") else str(res),  #   Clean UI label
                     next_action_name=action.name,
                     next_action_input=action.input,
                 )
@@ -131,7 +131,7 @@ class ControlledAgentExecutor(AgentExecutor) :
                         f"action stopped by {rule.raw}",
                     )
                 if res == EnforceResult.SELF_REFLECT:
-                    self._emit(  # ✨ Emit re-run LLM output for the UI Attempt #2+ card
+                    self._emit(  #   Emit re-run LLM output for the UI Attempt #2+ card
                         "llm_output",
                         step=step,
                         reflection_depth=getattr(state, "reflection_depth", depth + 1),
