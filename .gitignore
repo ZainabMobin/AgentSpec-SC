@@ -8,3 +8,5 @@ __pycache__/
 *.drawio
 *.drawio.bkup
 .$*
+agentSpec/expres/traces/
+llm-runs/

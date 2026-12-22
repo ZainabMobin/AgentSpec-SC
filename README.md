@@ -93,9 +93,9 @@ Will be populated as rubrics are covered
 
 Number | Rubric | Owner(s) | Contributor(s) | Status |
 -|-|-|-|-
-1 | [Software Principles and UML](./docs/1_softPrinciplesUML.md) | `Zainab Mobin` | - | In Progress 🟨 |
-2 | [Static Checking](./docs/2_staticChecking.md) | `Zainab Mobin` | - | In Progress 🟨 |
-3 | [Testing & Partitions](./docs/3_testing.md) | `Farhan Sajid` | `Zainab Mobin` | Not started 🟥  |
+1 | [Software Principles and UML](./docs/1_softPrinciplesUML.md) | `Zainab Mobin` | - | Covered 🟩 |
+2 | [Static Checking](./docs/2_staticChecking.md) | `Zainab Mobin` | - | Covered 🟩 |
+3 | [Testing & Partitions](./docs/3_testing.md) | `Farhan Sajid` | `Zainab Mobin` | In Progress 🟨 |
 4 | [Code Review and Version Control](./docs/4_codeReview.md) | `Arslan Ali`, `Farhan Sajid` | `Zainab Mobin` | In Progress 🟨 
 5 | [Specifications](./docs/5_specifications.md) | `Arslan Ali` |  `Zainab Mobin` | In Progress 🟨 
 6 | [Debugging](./docs/6_debugging.md) | `Farhan Sajid` |  `Zainab Mobin` | In Progress 🟨 
@@ -105,5 +105,5 @@ Number | Rubric | Owner(s) | Contributor(s) | Status |
 10 | [ADTs and Invariants](./docs/10_ADTsInvriants.md) | `Arslan Ali` | - | Not started 🟥
 11 | [Parser generator and ANTLR grammar](./docs/11_parserANTLR.md) | `Farhan Sajid` | - | Not started 🟥 
 12 | [Traversing Parse Tree and AST](./docs/12_ASTtraversal.md) | `Zainab Mobin` | - | In Progress 🟨
-13 | [Concurrency](./docs/13_concurrency.md) | `Arslan Ali` | - | Not started 🟥
+13 | [Concurrency](./docs/13_concurrency.md) | `Arslan Ali` | - | Can not be implemented ⛒
 14 | [Little Languages](./docs/14_littleLanguages.md) | `Farhan Sajid` | `Zainab Mobin` |  In Progress 🟨

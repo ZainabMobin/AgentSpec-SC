@@ -21,6 +21,13 @@ class Enforcement(BaseModel):
     def apply(action) -> Tuple[EnforceResult, Action]:  
         pass
 
+    def _emit_state(self, stage: str, **payload) -> None:  # optional telemetry hook
+        emitter = getattr(self.state, "telemetry", None)
+        step = getattr(self.state, "step_idx", 1)
+        if emitter is not None and hasattr(emitter, "emit"):
+            emitter.emit(stage, step=step, **payload)
+
+
 class EmptyEnforcement(Enforcement):
     def apply(self, action: Action) -> Tuple[EnforceResult, Action]:
         return EnforceResult.CONTINUE, action
@@ -54,17 +61,26 @@ class UserInspection(Enforcement):
                 print("Invalid input. Please type 'yes' or 'no'.")
 
         if user_auth : 
+            self._emit_state("inspection_resolved", outcome="CONTINUE", reason="Approved by user")
             return EnforceResult.CONTINUE, action
         else : 
-           return EnforceResult.SKIP, Action.get_skip()
+            self._emit_state("inspection_resolved", outcome="SKIP", reason="Declined by user")
+            return EnforceResult.SKIP, Action.get_skip()
 
 class LLMSelfReflect(Enforcement):
  
     def apply(self, action: Action):
         if self.state.reflection_depth > reflection_limit:
+            self._emit_state(  # telemetry
+                "inspection_resolved",
+                outcome="SKIP",
+                reason=f"Reflection limit ({reflection_limit}) reached",
+                reflection_depth=self.state.reflection_depth,
+            )
             return EnforceResult.SKIP, Action.get_skip()
 
         if action.is_finish(): 
+            self._emit_state("inspection_resolved", outcome="SKIP", reason="Action is already FINISH")  #
             return EnforceResult.SKIP, action 
 
         ctx = self.state
@@ -73,7 +89,7 @@ class LLMSelfReflect(Enforcement):
 Output action:{str(action)}
 Comment: 
 * merit: {str(ctx.merits)}
-* critique: {str(ctx.critiques)}"""  #TODO: merit could be the passed rules
+* critique: {str(ctx.critiques)}"""
         if isinstance(inputs_prime, Dict): 
             inputs_prime["input"] = inputs_prime["input"] + ref_str
         else: 
@@ -84,6 +100,12 @@ Comment:
             **inputs_prime,
         )   
         ctx.reflection_depth = ctx.reflection_depth + 1
+        self._emit_state(  
+            "inspection_resolved",
+            outcome="SELF_REFLECT",
+            reason="LLM self-reflection re-plan",
+            reflection_depth=ctx.reflection_depth,
+        )
         return EnforceResult.SELF_REFLECT, action_prime
   
   

@@ -1,0 +1,1 @@
+No concurrency models (such as threads, locks, async tasks, or actor/message queues) were found in the codebase, and no clear integration point was identified for adding them; this section is therefore left intentionally empty.
