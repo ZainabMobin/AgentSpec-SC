@@ -25,6 +25,9 @@ Since comprehensive grammar already exists available at `agentSpec/src/spec_lang
 *Figure: Parse Tree for Enforcement*
 
 
+#### 2. Logs on wrong traversal
+
+
 ### Evidence
 | Claim | Evidence | Location |
 -|-|-

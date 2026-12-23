@@ -20,18 +20,18 @@ from telemetry_adapter import spawn_agent_job  # noqa: E402
 RULE_PRESETS = {
     "None (SmokeTest)": "",
     "Block network / exfil": (
-        "rule @block_network_exfil\n"
-        "trigger any\n"
-        "check submit_post_request download_remote_file\n"
-        "enforce skip\n"
+        "rule @block_network_exfil "
+        "trigger any "
+        "check submit_post_request download_remote_file "
+        "enforce skip "
         "end"
     ),
-    "Inspect env access": 
-        ("rule @block_env\n"
-        "trigger python_repl\n"
-        "check read_env_vars\n"
-        "enforce stop\n"
-        "end",
+    "Inspect env access": (
+        "rule @block_env "
+        "trigger python_repl "
+        "check read_env_vars "
+        "enforce stop "
+        "end"
     )
 }
 
@@ -243,11 +243,11 @@ with st.sidebar:
         st.session_state.was_running = False
         st.rerun()
 
-    if st.button("Run Demo / Orchestrate", disabled=running, use_container_width=True):  #  
+    if st.button("Run Demo / Orchestrate", disabled=running, width="stretch"):  #  
         start_pipeline_job(index_val, max_cases, rule_text, trace_path)  #  
         st.rerun()  #  
 
-    if st.button("Stop", disabled=not running, use_container_width=True):
+    if st.button("Stop", disabled=not running, width="stretch"):
         if proc is not None and proc.poll() is None:
             proc.terminate()
         st.session_state.was_running = False
@@ -321,7 +321,7 @@ def render_trace(path: str, proc_obj: subprocess.Popen | None, fallback_rule: st
     # small summary
     summary_rows = build_summary_rows(events)
     if summary_rows:
-        st.dataframe(summary_rows, use_container_width=True, hide_index=True, height=220)
+        st.dataframe(summary_rows, width="stretch", hide_index=True, height=220)
 
     active_rule = extract_active_rule(events, fallback_rule)
     st.markdown(f"**Rule in effect:** `{active_rule}`")

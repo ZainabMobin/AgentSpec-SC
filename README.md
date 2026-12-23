@@ -105,5 +105,10 @@ Number | Rubric | Owner(s) | Contributor(s) | Status |
 10 | [ADTs and Invariants](./docs/10_ADTsInvriants.md) | `Arslan Ali` | - | Not started 🟥
 11 | [Parser generator and ANTLR grammar](./docs/11_parserANTLR.md) | `Farhan Sajid` | - | Not started 🟥 
 12 | [Traversing Parse Tree and AST](./docs/12_ASTtraversal.md) | `Zainab Mobin` | - | In Progress 🟨
-13 | [Concurrency](./docs/13_concurrency.md) | `Arslan Ali` | - | Can not be implemented ⛒
+13 | [Concurrency](./docs/13_concurrency.md) | `Arslan Ali` | `Zainab Mobin` | Not implemented ⛒
 14 | [Little Languages](./docs/14_littleLanguages.md) | `Farhan Sajid` | `Zainab Mobin` |  In Progress 🟨
+
+### Rubrics Unmapped:
+
+- Concurrency: Intentionally left blank: *no concurrency primitives exist in the system, and no natural insertion point was identified.*
+- DFA: Not applicable. *Deterministic Finite Automata could not be created.* The closest thing to it is a System execution FSM, where enforcement evaluates structured rules and agent steps rather than recognizing strings via DFA transitions.
