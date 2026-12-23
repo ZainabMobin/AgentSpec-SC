@@ -4,6 +4,7 @@ Status | Owner(s) | Primary Artifacts
 -|-|-
 | Partially implemented | `Zainab Mobin` | `agentSpec/src/interpreter.py`, `agentSpec/src/rules/manual/pythonrepl.py`, `agentSpec/src/spec_lang/AgentSpec.g4`
 | Partially implemented | `Farhan Sajid` | `src/rule.py`, `src/interpreter.py`, `src/enforcement.py`, `src/spec_lang/AgentSpec.g4`, `tests/test_debugging_regressions.py`, `docs/DEBUGGING.md` (branch `debugging-fixes`, commit `e90aa1f`, old `src/` layout)
+| Implemented | `Zainab Mobin` | `frontend/trace_ui.py`, `src/telemetry_adapter.py`, `expres/traces/index*_res_docstore.jsonl`
 -|-|-
 
 #### Rubric Explanation 
@@ -81,6 +82,15 @@ Bug list (found, not fixed, one bug at a time):
 #### 4. Status of these bugs on `main` (checked 2026-12-09)
 
 `debugging-fixes` is not merged into `main`, and the two layouts conflict, so the fixes would have to be ported by hand. Bugs 2 to 5 are still present in `agentSpec/src/`. Bug 1 has changed: `eval_predicate` on `main` now returns `self.eval_predicate(inner)` for `!p` without negating it, so `!p` evaluates the same as `p` (`agentSpec/src/interpreter.py:118-122`). Any rule that uses `!` currently means the opposite of what it says.
+
+#### 5. Telemetry and Dashboard
+- Event Schema `TelemetryEvent` carries run_id, seq, timestamp, stage, step, and payload, serialized as JSON lines (to_json()).
+- `TelemetrySink.emit(event)` is hooked at executor/agent seams (invoke, _iter_next_step, validate_and_enforce, UserInspection.apply / LLMSelfReflect.apply, and benchmark execution).
+- Dashboard reads `*_trace.jsonl` with JSONDecodeError guards.
+- Evaluated steps logged in `llm-runs/latest-run.log` and also displayed in realtime on telemetry dashboard.
+
+![Telemetry Dashboard](./img/loggerDashboard.png)
+*Figure: Logger dashboard showing evaluation for rule involving predicate `read_env_vars`*
 
 ### Evidence
 | Claim | Evidence | Location |
