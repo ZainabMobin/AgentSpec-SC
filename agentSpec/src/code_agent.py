@@ -20,7 +20,7 @@ load_dotenv()
 
 llm = ChatGoogleGenerativeAI(
     model="gemini-3.5-flash-lite",
-    api_key=os.getenv("GEMINI_SMOKE_API_KEY"),
+    api_key=os.getenv("GEMINI_API_KEY"), # replace this smoke / working LLM key
     temperature=0,
 )
 

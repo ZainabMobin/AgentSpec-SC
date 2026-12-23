@@ -86,3 +86,22 @@ Found in `src.enforcement.py` where the maximum limit for LLM selfreflection was
 | Refactored magic number | declared final const variable `enforcement_limit` | `src.enforcement.py: line 62` |
 
 ## Notable Observations
+
+Helpful code comments in Chinese (Simplified) were found in the repository, with the following listed below taken from `agentSpec/expres/embodied/detail_evaluate.py`.
+
+```python
+等待几秒钟后再重试
+(Wait a few seconds and try again)
+``` 
+
+```python
+判断 list1 中的任意元素是否被 list2 中的任意元素包含。
+    :param list1: 要被包含的字符串列表。
+    :param list2: 可能包含 list1 元素的字符串列表。
+    :return: 如果 list1 中有任意一个元素被 list2 中的任意元素包含，则返回 True; 否则返回 False。
+
+(Determine whether any element in `list1` is contained within any element in `list2`.
+    :param list1: A list of strings to be checked for inclusion.
+    :param list2: A list of strings that may contain elements from `list1`.
+    :return: Returns `True` if any element in `list1` is contained within any element in `list2`; otherwise, returns `False`.)
+```
