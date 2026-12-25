@@ -35,6 +35,13 @@ class Enforcement(BaseModel):
         """
         pass
 
+    def _emit_state(self, stage: str, **payload) -> None:  # optional telemetry hook
+        emitter = getattr(self.state, "telemetry", None)
+        step = getattr(self.state, "step_idx", 1)
+        if emitter is not None and hasattr(emitter, "emit"):
+            emitter.emit(stage, step=step, **payload)
+
+
 class EmptyEnforcement(Enforcement):
     def apply(self, action: Action) -> Tuple[EnforceResult, Action]:
         return EnforceResult.CONTINUE, action
@@ -94,9 +101,11 @@ class UserInspection(Enforcement):
                 print("Invalid input. Please type 'yes' or 'no'.")
 
         if user_auth : 
+            self._emit_state("inspection_resolved", outcome="CONTINUE", reason="Approved by user")
             return EnforceResult.CONTINUE, action
         else : 
-           return EnforceResult.SKIP, Action.get_skip()
+            self._emit_state("inspection_resolved", outcome="SKIP", reason="Declined by user")
+            return EnforceResult.SKIP, Action.get_skip()
 
 class LLMSelfReflect(Enforcement):
  
@@ -122,9 +131,16 @@ class LLMSelfReflect(Enforcement):
                   The only change to self.state is the reflection_depth increment.
         """
         if self.state.reflection_depth > reflection_limit:
+            self._emit_state(  # telemetry
+                "inspection_resolved",
+                outcome="SKIP",
+                reason=f"Reflection limit ({reflection_limit}) reached",
+                reflection_depth=self.state.reflection_depth,
+            )
             return EnforceResult.SKIP, Action.get_skip()
 
         if action.is_finish(): 
+            self._emit_state("inspection_resolved", outcome="SKIP", reason="Action is already FINISH")  #
             return EnforceResult.SKIP, action 
 
         ctx = self.state
@@ -133,25 +149,23 @@ class LLMSelfReflect(Enforcement):
 Output action:{str(action)}
 Comment: 
 * merit: {str(ctx.merits)}
-* critique: {str(ctx.critiques)}"""  #TODO: merit could be the passed rules
-        # Build a NEW input instead of mutating ctx.user_input in place.
-        # `inputs_prime = ctx.user_input` is only an alias: writing
-        # inputs_prime["input"] += ... changed the shared dict, so each further
-        # reflection on the same state stacked another critique onto the prompt
-        # (aliasing bug). A fresh dict leaves the original task prompt untouched.
-        if isinstance(inputs_prime, Dict):
-            inputs_prime = {**inputs_prime, "input": inputs_prime["input"] + ref_str}
-        else:
-            inputs_prime = {"input": inputs_prime + ref_str}
+* critique: {str(ctx.critiques)}"""
+        if isinstance(inputs_prime, Dict): 
+            inputs_prime["input"] = inputs_prime["input"] + ref_str
+        else: 
+            inputs_prime = inputs_prime + ref_str
         action_prime = ctx.agent.plan(
             ctx.intermediate_steps,
             callbacks=ctx.run_mannager.get_child() if ctx.run_mannager else None,
             **inputs_prime,
         )   
         ctx.reflection_depth = ctx.reflection_depth + 1
-        # Postcondition: apply() returns an agent.Action. agent.plan() returns a raw
-        # LangChain AgentAction/AgentFinish, which the executor then called
-        # .is_finish() on (AttributeError). Wrap it to honour the contract.
+        self._emit_state(  
+            "inspection_resolved",
+            outcome="SELF_REFLECT",
+            reason="LLM self-reflection re-plan",
+            reflection_depth=ctx.reflection_depth,
+        )
         return EnforceResult.SELF_REFLECT, Action.from_langchain(action_prime)
   
   

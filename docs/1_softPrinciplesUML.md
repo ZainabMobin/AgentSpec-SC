@@ -8,6 +8,7 @@ Status | Owner(s) | Primary Artifacts
 | Partially Implemented | `Farhan Sajid` | Software principles: `src/rule.py`, `src/interpreter.py`, `src/enforcement.py` (branch `farhan-debugging-fixes`, commit `8bc722f`)
 | Implemented | `Farhan Sajid` | UML sequence diagram of rule loading and rule checking (`docs/img/ruleCheckSequence.drawio.svg`)
 | Partially Implemented | `Zainab Mobin` | `src/controlled_agent_executor.py`
+| Implemented | `Zainab Mobin` | `src/controlled_agent_executor.py`, `expres/traces/index*_res_docstore.jsonl`, `frontend/trace_ui.py`, `src/telemetry_adapter.py`
 
 #### Rubric Explanation 
 Covers core software engineering principles that were covered in the whole codebase.
@@ -120,6 +121,12 @@ The yellow notes mark where the principles in section 4 act in the flow (fail fa
 
 ![Sequence diagram of rule loading and rule checking](./img/ruleCheckSequence.drawio.svg)
 *Figure: UML sequence diagram of rule loading (`Rule.from_text`) and rule checking (`validate_and_enforce`)*
+
+#### 8. Adding decoupled `TelemetryEvent` in program flow 
+
+- **Dependency Injection & Null Object:** TelemetryEmitter accepts optional sinks and falls back to NoOpSink so existing callers remain backwards-compatible and telemetry failures do not crash runs.
+- **Event Sink Observer Decoupling:** TelemetryEvent decoupled from ControlledAgentExecutor.
+- **Artifact & Process Isolation:** `expres/traces/index*_res_docstore.jsonl` stays untouched for evaluate() while traces write to sibling *_trace.jsonl files.
 
 ### Evidence
 | Claim | Evidence | Location |

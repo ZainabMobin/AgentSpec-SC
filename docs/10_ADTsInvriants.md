@@ -2,7 +2,7 @@
 
 | Status | Owner(s) | Primary Artifacts |
 |-|-|-|
-| Implemented (on branch `adts-invariants`, not yet merged) | `Arslan Ali` | `agentSpec/src/agent.py`, `agentSpec/test/test_action_adt.py` |
+| Implemented (on branch `adts-invariants`) | `Arslan Ali` | `agentSpec/src/agent.py`, `agentSpec/test/test_action_adt.py` |
 
 #### Rubric Explanation
 
