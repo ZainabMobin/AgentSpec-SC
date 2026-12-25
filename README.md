@@ -19,7 +19,7 @@ Rather than re-implementing the paper's core thesis, the coursework focuses on a
 
 # Dependencies and Quick Run
 
-Local LLMs `Ollama` being too slow is not used for demo.
+Gemini API (free tier) is used for demo, as Local LLM `Ollama` was too slow,
 
 ### Setup
 
@@ -31,14 +31,20 @@ python3 -m venv venv
 source venv/bin/activate
 # install requirements
 pip install -r agentSpec/requirement.txt
-# load live-telemetry dashboard
-streamlit run frontend/trace_ui.py
 ```
 
-### Run the Demo: 
+### Run the Demo
 ```bash
 # Runtime process and Telemetry Logging shown on a Dashboard
 streamlit run frontend/trace_ui.py
+```
+
+### Run the test suite
+> [!INFO] 
+> At current, 442 tests passed with 14xfailed
+
+```bash
+python3 -m pytest agentSpec/test
 ```
 
 # Project Directory
@@ -119,14 +125,14 @@ python3 code_agent.py
 ### 3. Run test suite for added predicates in language (Assignment 2)
 ```bash
 cd agentSpec
-python3 -m pytest agentSpec/test
+python3 -m pytest test
 ```
 
 # Course Documentation 
 
 ### Rubric checklist Overview
 
-Will be populated as rubrics are covered
+Were populated with documentation as rubrics were covered
 
 Number | Rubric | Owner(s) | Contributor(s) | Status |
 -|-|-|-|-

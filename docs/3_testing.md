@@ -134,6 +134,16 @@ Also noticed: `llm_judge` only accepts the exact reply `true`, so `"true, the ac
 
 **Not covered.** `src/rules/llm/generate.py` (LLM-generated rules) creates its model and runs at import time, so it cannot be tested without refactoring it into functions. The `user_inspection` enforcement reads from `input()`, which earlier suites already stub with `monkeypatch`.
 
+#### 11. Fixture of modified `LLMSelfReflect.apply()` contract during run/llm branch merge
+
+- During merge, in-place mutation of the original input string was done by contatenating it with reference string, instead of the previous version where string inputs were wrapped in a mapping 
+- 2 from 442 test cases failed, due to Type Error for the tests `test_reflection_with_str_user_input` and `test_self_reflect_accepts_plain_string_input`:
+
+```bash
+TypeError: .plan() argument after ** must be a mapping, not str
+```
+- Corrected code to previous version, such that now all 442 test cases pass .
+
 ### Evidence
 | Claim | Evidence | Location |
 |-|-|-|
@@ -146,6 +156,7 @@ Also noticed: `llm_judge` only accepts the exact reply `true`, so `"true, the ac
 | Partition tests for `eval_value()` | testing strategy comment + 15 tests | `agentSpec/test/test_eval_value.py` |
 | Partition tests for `Action` classmethods | testing strategy comment + 15 tests | `agentSpec/test/test_action_methods.py` |
 | Number bug in `eval_number()` (fixed) | `test_integer_returns_int`, `test_float_returns_float`, `test_action_invoke_with_number_argument` | `agentSpec/src/interpreter.py:160-165` |
+| Modified code during merge, wrongly contatenates string instead of mapping | 2 tests fail due to Type error | `agentSpec/src/interpreter.py:153-156` |
 
 ## Notable Observations
 

@@ -150,10 +150,10 @@ Output action:{str(action)}
 Comment: 
 * merit: {str(ctx.merits)}
 * critique: {str(ctx.critiques)}"""
-        if isinstance(inputs_prime, Dict): 
-            inputs_prime["input"] = inputs_prime["input"] + ref_str
-        else: 
-            inputs_prime = inputs_prime + ref_str
+        if isinstance(inputs_prime, dict):
+            inputs_prime = {**inputs_prime, "input": inputs_prime["input"] + ref_str}
+        else:
+            inputs_prime = {"input": str(inputs_prime) + ref_str}
         action_prime = ctx.agent.plan(
             ctx.intermediate_steps,
             callbacks=ctx.run_mannager.get_child() if ctx.run_mannager else None,
