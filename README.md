@@ -17,7 +17,15 @@ This repository is a student evaluation project for the course **Software Constr
 
 Rather than re-implementing the paper's core thesis, the coursework focuses on auditing existing codebase across 14 rubrics, and implementation where necessary.
 
-# Dependencies and Quick Run
+### Table Of Contents
+Sr. | Content
+| - | - |
+1 | [Dependencies and Quick Run](#1-dependencies-and-quick-run)
+2 | [Project Directory](#2-project-directory)
+3 | [Usage](#3-usage)
+4 | [Course Documentation](#4-course-documentation)
+
+# 1 Dependencies and Quick Run
 
 Gemini API (free tier) is used for demo, as Local LLM `Ollama` was too slow,
 
@@ -47,7 +55,7 @@ streamlit run frontend/trace_ui.py
 python3 -m pytest agentSpec/test
 ```
 
-# Project Directory
+# 2 Project Directory
 
 **Top level**
 
@@ -104,7 +112,7 @@ python3 -m pytest agentSpec/test
 └── README.md
 ```
 
-# Usage
+# 3 Usage
 
 ### 1. Update Grammar and build interpreting tools 
 
@@ -128,7 +136,7 @@ cd agentSpec
 python3 -m pytest test
 ```
 
-# Course Documentation 
+# 4 Course Documentation 
 
 ### Rubric checklist Overview
 
